@@ -47,6 +47,8 @@ The part I understand least is the choice of language. Some people in our chat s
 
 I also know that Laravel is a company, and that new markets are a normal goal for a company. I want to be careful here. The letter does not give a commercial reason, so I cannot say the choice was commercial. It looks that way to me from the outside, and I may be wrong. What I try to keep in mind is that the company and the framework are different things, and that Taylor has committed to maintaining both Laravel Rust and Laravel PHP.
 
+**Update, 02/12/2026:** later the same day, Taylor Otwell [announced Laravel for Go](https://laravel.com/go). In [his post](https://x.com/taylorotwell/status/2128190652580352275) he writes that "Rust and Go were the two obvious choices." So the answer to the question in this section is both. I have not tried the Go version yet. I left the text above as I first wrote it.
+
 ## The risk for small teams and agencies
 
 My third concern is about the small teams that will be asked to follow. Imagine a small agency or a freelancer who is persuaded to move a client project to Rust because the benchmark looks so good. The team has little experience with the language. If the application goes to production and later only one or two people can fully understand it, that is a business risk. The pool of developers who can maintain Rust code is smaller than the pool for PHP, the framework is days old, and I expect the ecosystem has not yet met real production problems at scale. Spatie says its ports "aren't stable releases yet", and Freek writes in the same post that he would try them in a side project first.
