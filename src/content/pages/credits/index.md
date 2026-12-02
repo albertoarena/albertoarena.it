@@ -67,6 +67,7 @@ Cover images for some posts are sourced from **[Unsplash](https://unsplash.com)*
 | [What I Learned From My First Claude Code Cloud Sessions](/posts/what-i-learned-from-my-first-claude-code-cloud-sessions/) | The sun setting on the horizon above a wide sea of clouds | [Photoholgic](https://unsplash.com/@photoholgic) on Unsplash |
 | [My Claude Code Output Style Needed Tests](/posts/my-claude-code-output-style-needed-tests/) | A brown teapot, a cup of tea and a closed notebook on a small round table | [Kelly Sikkema](https://unsplash.com/@kellysikkema) on Unsplash |
 | [Passing tests do not make an AI-built app safe](/posts/passing-tests-do-not-make-an-ai-built-app-safe/) | A black and white photo of a long, dim hotel corridor with doors along one side | [Marco Lastella](https://unsplash.com/photos/oDVujMBJGeU) on Unsplash |
+| [What Laravel Rust means for a PHP developer](/posts/what-laravel-rust-means-for-a-php-developer/) | Two bridges over the same calm river in black and white, a modern concrete one and an older steel one | [Mathew Schwartz](https://unsplash.com/@cadop) on Unsplash |
 
 ## Diagrams
 
@@ -82,6 +83,7 @@ Cover images for some posts are sourced from **[Unsplash](https://unsplash.com)*
 | [I'm back!](/posts/i-am-back/) | The Clean Coder book cover | Robert C. Martin / O'Reilly |
 | [Finally, I moved to Gatsby](/posts/finally-i-moved-to-gatsby/) | Gatsby logo | [Gatsby](https://www.gatsbyjs.com) |
 | [Special effects in CSS3](/posts/special-effects-in-css3/) | The Simpsons in CSS screenshot | [pattle](https://github.com/pattle/simpsons-in-css) on GitHub |
+| [What Laravel Rust means for a PHP developer](/posts/what-laravel-rust-means-for-a-php-developer/) | Benchmark results table from Laravel's Rust benchmark page | [Sam Rose / Laravel](https://laravel.com/blog/laravel-rust-benchmark) |
 
 ---
 
