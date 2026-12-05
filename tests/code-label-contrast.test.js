@@ -9,11 +9,14 @@ import { readFileSync } from 'node:fs'
  * but axe's colour-contrast rule skips ::before and ::after: it cannot resolve
  * a background for generated content, so it reports nothing either way.
  *
- * The label was `--color-muted` on `--tw-prose-pre-bg`. That looked reasonable
- * and was not, because --color-muted flips with the theme while the code block
- * background does not, so light mode painted #5c6773 on #1f2937 at 2.55:1. That
- * is below AA for normal text (4.5:1) and below even the large-text floor (3:1),
- * and it was only ever wrong on half the site, which is why nobody noticed.
+ * The label was `--color-muted` on a code block that stayed dark in both
+ * themes, so light mode painted #5c6773 on #1f2937 at 2.55:1. That is below AA
+ * for normal text (4.5:1) and below even the large-text floor (3:1), and it was
+ * only ever wrong on half the site, which is why nobody noticed.
+ *
+ * Light mode now has a pale code surface, so the label, the code text and the
+ * surface are each a light/dark pair (--color-code-label, --color-code-text,
+ * --color-code-bg). Both pairs are checked.
  *
  * The values are parsed out of the stylesheet rather than restated here, so
  * editing a colour is what runs this check.
@@ -21,9 +24,11 @@ import { readFileSync } from 'node:fs'
 
 const CSS = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8')
 
-const readToken = (name) => {
-  const match = CSS.match(new RegExp(`${name}\\s*:\\s*(#[0-9a-fA-F]{6})`))
-  if (!match) throw new Error(`${name} is not defined in global.css`)
+const DARK_BLOCK = CSS.match(/:root:where\(\.dark, \.dark \*\)\s*\{([\s\S]*?)\n  \}/)?.[1] ?? ''
+
+const readToken = (name, source = CSS) => {
+  const match = source.match(new RegExp(`${name}\\s*:\\s*(#[0-9a-fA-F]{6})`))
+  if (!match) throw new Error(`${name} is not defined where expected in global.css`)
   return match[1]
 }
 
@@ -40,9 +45,14 @@ const contrast = (a, b) => {
   return (light + 0.05) / (dark + 0.05)
 }
 
-describe('the code block language label', () => {
-  const label = () => readToken('--color-code-label')
-  const background = () => readToken('--tw-prose-pre-bg')
+const themes = {
+  light: { source: CSS },
+  dark: { source: DARK_BLOCK },
+}
+
+describe.each(Object.entries(themes))('the code block language label, %s mode', (_name, { source }) => {
+  const label = () => readToken('--color-code-label', source)
+  const background = () => readToken('--color-code-bg', source)
 
   it('clears WCAG AA for normal text against the code block background', () => {
     // 0.6875rem is 11px. Nothing about it qualifies as large text, so the
@@ -51,24 +61,16 @@ describe('the code block language label', () => {
   })
 
   /**
-   * The original bug was not the colour, it was using a token that changes with
-   * the theme on a surface that does not. Any theme-specific redefinition of
-   * this token reintroduces exactly that, so the token is asserted to be
-   * declared once.
-   */
-  it('uses a token that does not flip with the theme', () => {
-    const declarations = CSS.match(/--color-code-label\s*:/g) ?? []
-
-    expect(declarations).toHaveLength(1)
-  })
-
-  /**
    * A label that matches the code it labels stops reading as a label. It has to
-   * clear AA and still sit clearly below the code text, which is 11.86:1.
+   * clear AA and still sit below the code text.
    */
   it('stays quieter than the code text it sits above', () => {
-    const codeText = readToken('--tw-prose-pre-code')
+    const codeText = readToken('--color-code-text', source)
 
     expect(contrast(label(), background())).toBeLessThan(contrast(codeText, background()))
+  })
+
+  it('has plain code text that clears AA on the block background', () => {
+    expect(contrast(readToken('--color-code-text', source), background())).toBeGreaterThanOrEqual(4.5)
   })
 })

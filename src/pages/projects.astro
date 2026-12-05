@@ -2,22 +2,37 @@
 /*
   Redesign /projects (redesign-plan.md §10). The plan's first draft used a
   multi-column grid ("aligned like command output") for the open-source
-  list, but that read as an awkward, unevenly-spaced table once real
-  descriptions filled it in — replaced with the same stacked-list shape as
-  the professional-work section below (name + version/date on one line,
-  description, then a muted meta line), which the plan itself calls for
-  as "the archived or client work in a second quieter group." Version still
-  comes from the build-time cache (scripts/fetch-project-stats.mjs — "show a
-  dash when unknown, never a zero"). Installs are only surfaced once they're
-  a genuinely notable number (>= 1000, abbreviated "Nk+") — an exact 15 or
-  791 installs reads as a red flag, not a credential. Replaces ProjectCard's
-  rounded cards and icon set, both against the plan's constraints (§1: no
-  card grids, no icon set).
+  list, and it read as an awkward, unevenly-spaced table once real
+  descriptions filled it in, so it became a stacked list. A long stacked list
+  of text was then too dull to browse (2026-12), so the open-source group is a
+  two-column grid again, with the fixes the first attempt lacked: every cell
+  starts with a fixed-ratio thumbnail, so rows line up whatever the
+  description length, and the link row sits at the bottom of each cell. One
+  column below 820px. The thumbnail is the project's own social image when it has one,
+  else the cover of its post, else a quiet typographic tile with its tech; nothing
+  is invented to fill the slot. Version still comes from the build-time cache
+  (scripts/fetch-project-stats.mjs: "show a dash when unknown, never a zero").
+  Installs are only surfaced once they're a genuinely notable number (>= 1000,
+  abbreviated "Nk+"): an exact 15 or 791 installs reads as a red flag, not a
+  credential. No icon set (plan §1); the professional group stays a text list
+  because client work has no public cover to show.
 */
 import Layout from '../components/Layout.astro';
 import TrussPromo from '../components/TrussPromo.astro';
+import CoverThumb from '../components/CoverThumb.astro';
+import { getCollection } from 'astro:content';
+import { resolveThumb } from '../utils/thumbs';
+import { getPostSlug } from '../utils/helpers';
 import { projects } from '../data/projects';
 import projectStats from '../data/project-stats.json';
+
+const posts = await getCollection('posts', ({ data }) => !data.draft && (data.lang ?? 'en') === 'en');
+const postBySlug = new Map(posts.map((p) => [getPostSlug(p), p]));
+
+function thumbFor(project: (typeof projects)[number]) {
+  const post = project.postSlug ? postBySlug.get(project.postSlug) : undefined;
+  return project.image ?? (post ? resolveThumb(post) : undefined);
+}
 
 const openSourceProjects = projects.filter((p) => p.status !== 'professional');
 const professionalProjects = projects.filter((p) => p.status === 'professional');
@@ -37,28 +52,30 @@ function hasSeparateDocs(project: (typeof projects)[number]) {
 }
 ---
 
-<Layout title="Projects" description="Open source tools and professional work.">
+<Layout title="Projects" description="Open source tools and professional work." wide>
   <h1 class="font-sans text-3xl font-bold text-ink dark:text-white mb-3">Projects</h1>
   <p class="text-ink-2 mb-10">Open source tools and professional work.</p>
 
+  <div class="max-w-[64rem]">
   <TrussPromo />
 
   <section class="mt-12">
-    <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-ink dark:text-white font-semibold border-b border-rule pb-2 mb-2">
+    <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-ink dark:text-white font-semibold border-b border-rule pb-2 mb-6">
       Open source
     </h2>
-    <ul>
+    <ul class="grid grid-cols-1 min-[820px]:grid-cols-2 gap-x-8 gap-y-9">
       {openSourceProjects.map((project) => {
         const stats = statsFor(project);
         const installsLabel = formatInstalls(stats?.installs);
         return (
-          <li class="py-4 border-b border-rule-soft">
-            <div class="flex items-baseline justify-between gap-4">
+          <li class="flex flex-col">
+            <CoverThumb src={thumbFor(project)} title={project.name} caption={project.tech.join(' · ')} />
+            <div class="flex items-baseline justify-between gap-4 mt-3">
               <span class="font-sans text-base font-semibold text-ink dark:text-white">{project.name}</span>
               <span class="font-mono text-xs text-muted whitespace-nowrap">{stats?.version ?? '—'}</span>
             </div>
             <p class="text-ink-2 mt-1 max-w-[64ch]">{project.description}</p>
-            <p class="font-mono text-xs text-muted mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+            <p class="font-mono text-xs text-muted mt-auto pt-2.5 flex flex-wrap gap-x-4 gap-y-1">
               {installsLabel && <span>{installsLabel}</span>}
               {project.github && (
                 <a href={project.github} target="_blank" rel="noopener noreferrer" class="text-accent hover:underline">GitHub</a>
@@ -83,7 +100,7 @@ function hasSeparateDocs(project: (typeof projects)[number]) {
     <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-ink dark:text-white font-semibold border-b border-rule pb-2 mb-2">
       Professional work
     </h2>
-    <ul>
+    <ul class="grid grid-cols-1 min-[820px]:grid-cols-2 gap-x-8">
       {professionalProjects.map((project) => (
         <li class="py-4 border-b border-rule-soft">
           <div class="flex items-baseline justify-between gap-4">
@@ -114,4 +131,5 @@ function hasSeparateDocs(project: (typeof projects)[number]) {
       <a href="https://www.linkedin.com/in/alberto-arena-ba44a624/details/projects/" target="_blank" rel="noopener noreferrer" class="text-accent underline">LinkedIn profile</a>.
     </p>
   </section>
+  </div>
 </Layout>

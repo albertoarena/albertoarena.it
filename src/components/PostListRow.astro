@@ -1,21 +1,31 @@
 ---
 /*
-  Dense list row shared by /writing, /archive, /series/[slug], and the
+  List row shared by /writing, /archive, /series/[slug], and the
   category/tag pages (redesign-plan.md §10: "reusing the same dense list
-  component"). Date, title (+ optional series marker), category + reading
-  time, in that order in the DOM so it reads sensibly stacked on mobile
-  without needing any `order` overrides.
+  component").
+
+  Two shapes. The default is the dense row (date, title + optional series
+  marker, category + reading time, in that order in the DOM so it reads
+  sensibly stacked on mobile without needing any `order` overrides); /archive
+  keeps it because a long index by year is meant to be scanned.
+
+  `thumb` adds the cover thumbnail and a short description, for the pages
+  where someone is choosing what to read. The thumbnail link is hidden from
+  assistive tech and the tab order: the title link next to it goes to the same
+  place, and an empty-alt image inside a second link would only be noise.
 */
 import type { CollectionEntry } from 'astro:content';
 import { getPostSlug, getReadingTime } from '@/utils/helpers';
+import { resolveThumb } from '@/utils/thumbs';
 
 interface Props {
   post: CollectionEntry<'posts'>;
   seriesMarker?: string;
   pinned?: boolean;
+  thumb?: boolean;
 }
 
-const { post, seriesMarker, pinned = false } = Astro.props;
+const { post, seriesMarker, pinned = false, thumb = false } = Astro.props;
 const slug = getPostSlug(post);
 const readTime = getReadingTime(post.body);
 const formattedDate = post.data.date.toLocaleDateString('en-US', {
@@ -23,24 +33,65 @@ const formattedDate = post.data.date.toLocaleDateString('en-US', {
   month: 'short',
   day: 'numeric',
 });
+const thumbSrc = thumb ? resolveThumb(post) : undefined;
 ---
 
-<li class:list={[
-  'grid grid-cols-1 min-[640px]:grid-cols-[6.5rem_minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 items-baseline py-3 border-b border-b-rule-soft',
-  pinned && 'border-l-2 border-l-accent pl-3',
-]}>
-  <time datetime={post.data.date.toISOString()} class="font-mono text-xs text-muted whitespace-nowrap">
-    {formattedDate}
-  </time>
-  <a href={`/posts/${slug}/`} class="group min-w-0">
-    <span class="font-sans text-base font-medium text-ink dark:text-white group-hover:text-accent transition-colors">
-      {post.data.title}
+{thumb ? (
+  <li class="flex gap-4 min-[640px]:gap-5 items-start py-4 border-b border-b-rule-soft">
+    <a href={`/posts/${slug}/`} class="shrink-0 w-28 min-[640px]:w-44" tabindex="-1" aria-hidden="true">
+      {thumbSrc ? (
+        <img
+          src={thumbSrc}
+          alt=""
+          width="480"
+          height="252"
+          loading="lazy"
+          decoding="async"
+          class="w-full aspect-[1.91/1] object-cover border border-rule"
+        />
+      ) : (
+        <div class="w-full aspect-[1.91/1] border border-rule bg-surface"></div>
+      )}
+    </a>
+    <div class="min-w-0 flex-1">
+      <a href={`/posts/${slug}/`} class="group">
+        <span class="font-sans text-base font-medium text-ink dark:text-white group-hover:text-accent transition-colors">
+          {post.data.title}
+        </span>
+        {seriesMarker && (
+          <span class="font-sans text-base text-muted"> &middot; {seriesMarker}</span>
+        )}
+      </a>
+      <p class="font-mono text-xs text-muted mt-1">
+        <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
+        {post.data.category && <span> &middot; {post.data.category}</span>}
+        <span> &middot; {readTime}</span>
+      </p>
+      {post.data.description && (
+        <div class="hidden min-[640px]:block mt-1.5 max-w-[60ch]">
+          <p class="text-ink-2 text-sm leading-relaxed line-clamp-2">{post.data.description}</p>
+        </div>
+      )}
+    </div>
+  </li>
+) : (
+  <li class:list={[
+    'grid grid-cols-1 min-[640px]:grid-cols-[6.5rem_minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 items-baseline py-3 border-b border-b-rule-soft',
+    pinned && 'border-l-2 border-l-accent pl-3',
+  ]}>
+    <time datetime={post.data.date.toISOString()} class="font-mono text-xs text-muted whitespace-nowrap">
+      {formattedDate}
+    </time>
+    <a href={`/posts/${slug}/`} class="group min-w-0">
+      <span class="font-sans text-base font-medium text-ink dark:text-white group-hover:text-accent transition-colors">
+        {post.data.title}
+      </span>
+      {seriesMarker && (
+        <span class="font-sans text-base text-muted"> &middot; {seriesMarker}</span>
+      )}
+    </a>
+    <span class="font-mono text-xs text-muted whitespace-nowrap">
+      {post.data.category}{post.data.category ? ' · ' : ''}{readTime}
     </span>
-    {seriesMarker && (
-      <span class="font-sans text-base text-muted"> &middot; {seriesMarker}</span>
-    )}
-  </a>
-  <span class="font-mono text-xs text-muted whitespace-nowrap">
-    {post.data.category}{post.data.category ? ' · ' : ''}{readTime}
-  </span>
-</li>
+  </li>
+)}

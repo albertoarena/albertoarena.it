@@ -16,6 +16,8 @@ export const siteConfig = {
   gtmContainerId: 'GTM-PDQBJBL3',
   googleAnalyticsId: 'G-PJGZWDSK4K', // managed via GTM, kept for reference
   postsLimit: 8,
+  // /writing is the browsing page, with thumbnails: more rows per page than the homepage feed.
+  writingPerPage: 20,
   /*
     Fallback "open a discussion" target (redesign-plan.md §11) for posts with
     no per-post `discussion` field. Discussions enabled 2026-08-09 specifically

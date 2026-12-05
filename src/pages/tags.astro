@@ -17,6 +17,7 @@ const tags = [...tagMap.entries()]
 ---
 
 <Layout title="Tags" noindex>
+    <a href="/writing/" class="inline-block font-mono text-xs text-muted hover:text-accent transition-colors mb-4">&larr; Writing</a>
     <h1 class="font-sans text-3xl font-bold text-ink dark:text-white mb-3">Tags</h1>
     <div class="flex flex-wrap gap-3">
         {tags.map(([tag, count]) => (

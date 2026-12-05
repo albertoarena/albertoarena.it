@@ -2,26 +2,29 @@
 import Layout from "@/components/Layout.astro";
 import PostListRow from "@/components/PostListRow.astro";
 import Pagination from "@/components/Pagination.astro";
+import TopicChips from "@/components/TopicChips.astro";
 import { getCollection } from "astro:content";
 import { siteConfig } from "@/utils/config";
 import { buildSeriesTotals, getSeriesMarker } from "@/data/series";
+import { getTopTags } from "@/utils/helpers";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts", ({ data }) => !data.draft && (data.lang ?? 'en') === 'en');
   const sortedPosts = posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
   const regularPosts = sortedPosts.filter((p) => !p.data.pinned);
 
-  const { postsLimit } = siteConfig;
-  const totalPages = Math.ceil(regularPosts.length / postsLimit);
+  const { writingPerPage } = siteConfig;
+  const totalPages = Math.ceil(regularPosts.length / writingPerPage);
 
   return Array.from({ length: totalPages - 1 }, (_, i) => {
     const pageNum = i + 2;
-    const start = (pageNum - 1) * postsLimit;
+    const start = (pageNum - 1) * writingPerPage;
     return {
       params: { page: String(pageNum) },
       props: {
-        pagePosts: regularPosts.slice(start, start + postsLimit),
+        pagePosts: regularPosts.slice(start, start + writingPerPage),
         seriesTotals: buildSeriesTotals(sortedPosts),
+        topTags: getTopTags(sortedPosts, 4),
         currentPage: pageNum,
         totalPages,
       },
@@ -29,7 +32,7 @@ export async function getStaticPaths() {
   });
 }
 
-const { pagePosts, seriesTotals, currentPage, totalPages } = Astro.props;
+const { pagePosts, seriesTotals, topTags, currentPage, totalPages } = Astro.props;
 ---
 
 <Layout title={`Writing, page ${currentPage} — ${siteConfig.title}`} noindex wide>
@@ -41,9 +44,11 @@ const { pagePosts, seriesTotals, currentPage, totalPages } = Astro.props;
     </a>
   </div>
 
+  <TopicChips tags={topTags} />
+
   <ul class="border-t border-rule">
     {pagePosts.map((post) => (
-      <PostListRow post={post} seriesMarker={getSeriesMarker(post, seriesTotals)} />
+      <PostListRow post={post} seriesMarker={getSeriesMarker(post, seriesTotals)} thumb />
     ))}
   </ul>
 

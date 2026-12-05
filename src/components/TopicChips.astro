@@ -1,0 +1,37 @@
+---
+/*
+  Topic row for /writing: the tags that have enough posts to browse by, each a
+  link to its existing /tag/ page. Plain links, no script, so it works with the
+  paginated list and with JavaScript off. Below 640px only the first six show, so the
+  chips do not push the list a screen down; "all tags" is always there. The chips use the same markup and
+  classes as /tags, so a tag looks the same wherever it is listed.
+*/
+import type { TagCount } from '@/utils/helpers';
+
+interface Props {
+  tags: TagCount[];
+}
+
+const { tags } = Astro.props;
+---
+
+{tags.length > 0 && (
+  <nav aria-label="Browse by topic" class="mb-8">
+    <ul class="flex flex-wrap items-center gap-x-2 gap-y-2">
+      <li class="text-sm text-muted mr-1">Topics</li>
+      {tags.map((tag, i) => (
+        <li class:list={[i >= 6 && 'max-[639px]:hidden']}>
+          <a
+            href={`/tag/${tag.slug}/`}
+            class="border border-rule text-muted text-sm px-2 py-0.5 hover:text-accent hover:border-accent transition-colors"
+          >
+            #{tag.name} <span class="opacity-90 ml-1">({tag.count})</span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href="/tags/" class="text-sm text-accent hover:underline ml-1">all tags &rarr;</a>
+      </li>
+    </ul>
+  </nav>
+)}

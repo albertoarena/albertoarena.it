@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import rehypeExternalLinks from 'rehype-external-links';
 import { visit } from 'unist-util-visit';
+import { bundledThemes } from 'shiki';
 
 /*
   Shiki's own `pre` already scrolls horizontally (@tailwindcss/typography's
@@ -21,6 +22,17 @@ function rehypeCodeBlockTabindex() {
     });
   };
 }
+
+/*
+  github-light-default's comment grey (#6e7781) is 4.22:1 on the pale code
+  surface (--color-code-bg, #f4f7f9), under the 4.5:1 AA floor, and axe flagged
+  it on every post with a commented code block. #57606a is the same theme's own
+  darker secondary grey (about 5.9:1), so only that one colour moves.
+*/
+const githubLight = JSON.parse(
+  JSON.stringify((await bundledThemes['github-light-default']()).default).replace(/#6e7781/gi, '#57606a'),
+);
+githubLight.name = 'github-light-default-contrast';
 
 export default defineConfig({
   site: 'https://albertoarena.it',
@@ -43,8 +55,15 @@ export default defineConfig({
       [rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] }],
       rehypeCodeBlockTabindex
     ],
+    /*
+      Two themes, switched in CSS (src/styles/global.css, `.prose pre.astro-code`):
+      with defaultColor off, Shiki writes --shiki-light / --shiki-dark custom
+      properties on every token instead of a fixed colour. Light mode uses a
+      pale code surface so a code block sits closer to the text around it.
+    */
     shikiConfig: {
-      theme: 'github-dark-default'
+      themes: { light: githubLight, dark: 'github-dark-default' },
+      defaultColor: false
     }
   },
   vite: {

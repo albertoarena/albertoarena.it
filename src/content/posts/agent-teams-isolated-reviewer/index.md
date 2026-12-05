@@ -9,7 +9,7 @@ tags:
   - "AI"
   - "Claude Code"
   - "Code Quality"
-  - "DevTools"
+  - "Developer Tools"
 description: "What actually changes when a second Claude reviews the first Claude's draft, and the objection it caught in this post that I'd missed myself."
 socialImage: "/images/posts/agent-teams-isolated-reviewer/cover.jpg"
 coverAlt: "A person's blurred silhouette moving behind a frosted glass office wall, visible but indistinct"

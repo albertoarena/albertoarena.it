@@ -17,11 +17,14 @@ export interface Project {
   /** "owner/repo" for a project with GitHub releases but no package: supplies the version column, no installs. */
   githubRelease?: string;
   videoPlaylist?: string;
+  /** Thumbnail: the project's own social image (og:image), resized, under public/images/projects/. Wins over the post cover; without it the post cover, then a typographic tile. */
+  image?: string;
 }
 
 export const projects: Project[] = [
   {
     name: 'Truss',
+    image: '/images/projects/truss.webp',
     description:
       'Live, zoomable ER diagram viewer for Laravel. Scans your actual database schema, not migration files, and renders it in-app with Mermaid, safe to run in production. Structure only, never data.',
     tech: ['Laravel', 'PHP', 'Database', 'Mermaid'],
@@ -36,6 +39,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Filament Truss',
+    image: '/images/projects/filament-truss.webp',
     description:
       'Filament plugin that brings Truss\'s live ER diagram into an admin panel as a native page: structure only, gated through Truss\'s own authorization, and themed to match the panel automatically with no build step.',
     tech: ['Laravel', 'PHP', 'Filament', 'Database'],
@@ -49,6 +53,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Homebrew Truss',
+    image: '/images/projects/homebrew-truss.webp',
     description:
       'Homebrew tap for the standalone Truss binary: one brew install puts the schema viewer, exporter, doctor and two-database diff on your PATH, with no Laravel app needed. The formula moves to every new Truss release through brew upgrade. Structure only, never data.',
     tech: ['Homebrew', 'PHP', 'CLI', 'Database'],
@@ -60,6 +65,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Cogway',
+    image: '/images/projects/cogway.webp',
     description:
       'Interactive explainers for Laravel and PHP. Each page turns one hard-to-picture mechanism, queue retries, eager loading, nested transactions, into a state machine you can drive, scrub and break. Twelve of them, eight Laravel and four core PHP. Static site, no account, nothing running on a server.',
     tech: ['Laravel', 'PHP', 'Astro', 'Developer Tools'],
@@ -71,6 +77,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Sudo Play',
+    image: '/images/projects/sudo-play.webp',
     description:
       'Small macOS menu bar app that picks today\'s Spotify playlist for you, based on the genre you pick and your developer mood, from Friday Deploy to Debugging. The pick is the same all day for everyone. No accounts, no analytics, no tracking.',
     tech: ['NativePHP', 'Laravel', 'PHP', 'Vue', 'macOS'],
@@ -82,6 +89,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Sudo Hire',
+    image: '/images/projects/sudo-hire.webp',
     description:
       'Small macOS menu bar app that finds PHP and Laravel jobs you can do from where you live. It reads where each job lets you work from, converts the salary and reads the contract type, then sends one short notification every few hours. No accounts, no server, no telemetry.',
     tech: ['NativePHP', 'Laravel', 'PHP', 'Vue', 'macOS'],
@@ -93,6 +101,7 @@ export const projects: Project[] = [
   },
   {
     name: 'PHP Lives',
+    image: '/images/projects/phplives.webp',
     description:
       'A manifest of real things people shipped with PHP in the last 6 months. Each entry links to its own source and shows the date it shipped.',
     tech: ['PHP', 'Community'],
@@ -115,6 +124,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Laravel Event Sourcing Generator',
+    image: '/images/projects/laravel-event-sourcing-generator.webp',
     description:
       'Code scaffolding tool that generates complete domain structures for event-sourced Laravel apps using Spatie\'s library.',
     tech: ['Laravel', 'PHP', 'Event Sourcing'],
@@ -192,6 +202,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Laravel 64',
+    image: '/images/projects/laravel-64.webp',
     description:
       'A very small Laravel-shaped framework in Commodore 64 BASIC V2: a route table, guarded routes with middleware, view templates and a few Artisan commands. Runs in the VICE emulator, with tests. A fun experiment.',
     tech: ['Commodore 64', 'BASIC', 'Laravel', 'Retro'],
@@ -220,7 +231,7 @@ export const projects: Project[] = [
     url: 'https://midletondistillerycollection.com/',
     status: 'professional',
     featured: true,
-    year: '2021–Present',
+    year: '2021–2026',
     company: { name: 'Irish Distillers', url: 'https://www.irishdistillers.ie/' },
   },
   {

@@ -9,7 +9,7 @@ tags:
   - "AI"
   - "Claude Code"
   - "Code Quality"
-  - "DevTools"
+  - "Developer Tools"
 description: "AI slop isn't usually a bad model, it's bad context. Here's the discipline that prevents it, the failure modes behind it, and three checks you can actually run to enforce it."
 socialImage: "/images/posts/context-engineering-not-slop/cover.jpg"
 coverAlt: "Top-down flat lay of an architectural blueprint, ruler, pens, and an orange set square on a wooden desk"
