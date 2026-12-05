@@ -53,3 +53,28 @@ export function getPostSlug(post: CollectionEntry<'posts'>): string {
 export function getPageSlug(page: CollectionEntry<'pages'>): string {
   return page.id.replace(/\/index\.(md|mdx)$/, '').replace(/\.(md|mdx)$/, '');
 }
+
+export interface TagCount {
+  name: string;
+  slug: string;
+  count: number;
+}
+
+/*
+  Tags used by at least `minPosts` posts, most used first, for the topic chips
+  on /writing. Same slug rule as pages/tag/[tag].astro, so a chip always points
+  at a page that exists. A tag on one or two posts is a label, not a topic to
+  browse by, and would turn the row into a wall of chips.
+*/
+export function getTopTags(posts: { data: { tags?: string[] } }[], minPosts = 3): TagCount[] {
+  const counts = new Map<string, number>();
+  for (const post of posts) {
+    for (const tag of post.data.tags ?? []) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .filter(([, count]) => count >= minPosts)
+    .map(([name, count]) => ({ name, slug: name.toLowerCase().replace(/\s+/g, '-'), count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}

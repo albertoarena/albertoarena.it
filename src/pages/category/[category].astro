@@ -31,6 +31,7 @@ const { category, posts, seriesTotals } = Astro.props;
 ---
 
 <Layout title={`Category: ${category}`} noindex>
+    <a href="/writing/" class="inline-block font-mono text-xs text-muted hover:text-accent transition-colors mb-4">&larr; Writing</a>
     <h1 class="font-sans text-3xl font-bold text-ink dark:text-white mb-3">
         {category}
     </h1>
@@ -38,6 +39,6 @@ const { category, posts, seriesTotals } = Astro.props;
         {posts.length} {posts.length === 1 ? 'post' : 'posts'} in this category.
     </p>
     <ul class="border-t border-rule">
-        {posts.map((post) => <PostListRow post={post} seriesMarker={getSeriesMarker(post, seriesTotals)} />)}
+        {posts.map((post) => <PostListRow post={post} seriesMarker={getSeriesMarker(post, seriesTotals)} thumb />)}
     </ul>
 </Layout>

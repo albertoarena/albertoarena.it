@@ -34,12 +34,21 @@
   --color-ink-2: #3b4552;
   --color-muted: #5c6773;
   /*
-    Deliberately NOT redefined under the dark variant. It is only ever painted
-    on the code block, whose background is the same #1f2937 in both themes, so
-    a theme-flipping value is what broke it. 6.06:1 there, comfortably over AA,
-    and still far quieter than the code text itself at 11.86:1.
+    Code block surface. Light mode is the page's own pale surface plus a
+    hairline, so the block sits closer to the serif text around it than the
+    near-black slab it used to be. Dark mode keeps the near-black GitHub
+    surface, which already sits quietly on the dark page.
+
+    The language label is painted on --color-code-bg only, never on the page,
+    so it takes its own pair of values instead of --color-muted. The label
+    went wrong once before by using a page token on a block surface that did
+    not follow the page theme (2.55:1). It follows the block now, and
+    tests/code-label-contrast.test.js checks both themes' pairs.
   */
-  --color-code-label: #9ca8b4;
+  --color-code-bg: #f4f7f9;
+  --color-code-text: #24292f;
+  --color-code-border: #c7d0da;
+  --color-code-label: #5c6773;
   --color-rule: #c7d0da;
   --color-rule-soft: #eef2f6;
   --color-accent: #0b5fd0;
@@ -152,6 +161,10 @@
     --color-accent-soft: #132437;
     --color-ok: #4fc98a;
     --color-stamp: #f87171;
+    --color-code-bg: #0d1117;
+    --color-code-text: #e6edf3;
+    --color-code-border: transparent;
+    --color-code-label: #9ca8b4;
   }
 
   /* time element in dark mode */
@@ -327,8 +340,8 @@ body.lightbox-locked {
   --tw-prose-quote-borders: var(--color-primary);
   --tw-prose-captions: var(--color-gray);
   --tw-prose-code: hsl(220, 17%, 17%);
-  --tw-prose-pre-code: #e5e7eb;
-  --tw-prose-pre-bg: #1f2937;
+  --tw-prose-pre-code: var(--color-code-text);
+  --tw-prose-pre-bg: var(--color-code-bg);
   --tw-prose-th-borders: hsl(240, 1%, 92%);
   --tw-prose-td-borders: hsl(240, 1%, 92%);
 }
@@ -347,8 +360,8 @@ body.lightbox-locked {
     --tw-prose-quote-borders: var(--color-primary);
     --tw-prose-captions: #9ca3af;
     --tw-prose-code: #ffffff;
-    --tw-prose-pre-code: #e5e7eb;
-    --tw-prose-pre-bg: #1f2937;
+    --tw-prose-pre-code: var(--color-code-text);
+    --tw-prose-pre-bg: var(--color-code-bg);
     --tw-prose-th-borders: hsl(220, 17%, 30%);
     --tw-prose-td-borders: hsl(220, 17%, 30%);
   }
@@ -389,16 +402,29 @@ body.lightbox-locked {
   content: "";
 }
 
+/*
+  Inline code sits inside running text, so it must not add weight or height to
+  the line. A light tint, a hairline edge and a tight vertical pad keep it
+  findable without the grey pill that pushed neighbouring lines apart. The
+  fill matches the code-block surface so both read as one family.
+*/
 .prose code:not(pre code) {
-  background-color: hsl(240, 1%, 92%);
-  padding: 0.25rem 0.5rem;
+  background-color: var(--color-code-bg);
+  color: var(--color-code-text);
+  border: 1px solid var(--color-code-border);
+  padding: 0.05em 0.3em;
   border-radius: 0.25rem;
+  font-size: 0.86em;
   font-weight: 400;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 @variant dark {
   .prose code:not(pre code) {
-    background-color: hsl(220, 17%, 22%);
+    background-color: hsl(220, 17%, 19%);
+    border-color: hsl(220, 17%, 28%);
     color: #e5e7eb;
   }
 }
@@ -656,19 +682,40 @@ html[data-reading] .post-content pre {
   text-transform: uppercase;
   letter-spacing: 0.1em;
   /*
-    Not --color-muted. That token flips with the theme because it is designed
-    for the page background, but this label sits on --tw-prose-pre-bg, which is
-    #1f2937 in BOTH themes. In light mode the pairing was #5c6773 on #1f2937,
-    2.55:1, which fails AA (4.5:1) and fails even the large-text floor (3:1).
-    Dark mode was fine at 4.94:1, so it only ever looked wrong on half the site.
+    Not --color-muted: the label sits on the code block's surface, not on the
+    page, so it uses --color-code-label, which is paired with --color-code-bg
+    in each theme. An earlier version used --color-muted on a block that was
+    dark in both themes and came out at 2.55:1 in light mode.
 
-    axe-core did not catch it and never will: its colour-contrast rule skips
-    ::before/::after, because it cannot resolve a background for generated
-    content. The suite crawls every page in dist/ and still passed. Hence the
-    explicit token and the test in tests/code-label-contrast.test.js.
+    axe-core does not catch this class of bug and never will: its colour-contrast
+    rule skips ::before/::after, because it cannot resolve a background for
+    generated content. The accessibility crawl passed with the bad value. Hence
+    the explicit tokens and tests/code-label-contrast.test.js.
   */
   color: var(--color-code-label);
   margin-bottom: 0.4rem;
+}
+
+/*
+  Shiki writes --shiki-light / --shiki-dark on every token (astro.config.mjs,
+  defaultColor off); these pick one per theme. The block's own surface, text
+  and hairline come from the --color-code-* tokens, so a theme change never
+  depends on what Shiki chose as a background.
+*/
+.prose pre.astro-code {
+  background-color: var(--color-code-bg);
+  color: var(--color-code-text);
+  border: 1px solid var(--color-code-border);
+}
+
+.prose pre.astro-code span {
+  color: var(--shiki-light);
+}
+
+@variant dark {
+  .prose pre.astro-code span {
+    color: var(--shiki-dark);
+  }
 }
 
 /*

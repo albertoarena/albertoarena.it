@@ -46,3 +46,25 @@ describe('post cover image size budget', () => {
     expect(overBudget, overBudget.join('\n')).toEqual([]);
   });
 });
+
+// List thumbnails (scripts/generate-thumbs.mjs). Twenty of them load on one
+// /writing page, so each stays small. 480x252 WebP at quality 72 lands at
+// 7 to 31 KB; the budget leaves headroom without letting one drift to cover size.
+const THUMB_BUDGET_BYTES = 40_000;
+
+describe('post thumbnail size budget', () => {
+  it(`every thumb.webp is under ${THUMB_BUDGET_BYTES.toLocaleString()} bytes`, () => {
+    const postDirs = readdirSync(POSTS_IMAGES_DIR, { withFileTypes: true }).filter((e) => e.isDirectory());
+    const overBudget: string[] = [];
+    for (const dir of postDirs) {
+      const thumb = join(POSTS_IMAGES_DIR, dir.name, 'thumb.webp');
+      try {
+        const bytes = statSync(thumb).size;
+        if (bytes > THUMB_BUDGET_BYTES) overBudget.push(`${thumb}: ${bytes.toLocaleString()} bytes`);
+      } catch {
+        // not every post folder has a thumb (remote covers have none)
+      }
+    }
+    expect(overBudget, overBudget.join('\n')).toEqual([]);
+  });
+});
