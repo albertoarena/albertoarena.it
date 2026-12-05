@@ -48,6 +48,10 @@ RewriteRule ^(.*)$ https://albertoarena.it/$1 [L,R=301]
 # nothing external still links to the old slug.
 RewriteRule ^posts/what-a-trusted-connection-was-doing-for-you/?$ /posts/the-bug-that-only-showed-up-with-pasted-schemas/ [R=301,L]
 
+# Tag merged (2026-12-05): "DevTools" folded into "Developer Tools", so the
+# old tag page no longer exists and may be indexed or linked from old shares.
+RewriteRule ^tag/devtools/?$ /tag/developer-tools/ [R=301,L]
+
 # Custom error pages
 #
 # The local-path argument is resolved against the docroot, not this file's
