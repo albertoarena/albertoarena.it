@@ -27,7 +27,8 @@
     "pdf:cheatsheet": "node scripts/generate-cheatsheet-pdf.mjs",
     "covers:generate": "node scripts/generate-covers.mjs",
     "thumbs:generate": "node scripts/generate-thumbs.mjs",
-    "projects:fetch-stats": "node scripts/fetch-project-stats.mjs"
+    "projects:fetch-stats": "node scripts/fetch-project-stats.mjs",
+    "thumbs:products": "node scripts/generate-product-thumbs.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.0.0",
