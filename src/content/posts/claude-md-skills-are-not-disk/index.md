@@ -10,7 +10,7 @@ tags:
   - "Claude"
   - "Claude Code"
   - "Laravel"
-  - "DevTools"
+  - "Developer Tools"
 description: "Skills look like the disk tier of the CLAUDE.md memory model. They are not. Here is the four-tier model that actually fits: RAM, path-scoped rules, skills, and disk."
 socialImage: "/images/posts/claude-md-skills-are-not-disk/cover.jpg"
 coverAlt: "CLAUDE.md Is RAM, Skills Are Not Disk: The Four-Tier Memory Model for Claude Code"

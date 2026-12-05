@@ -9,7 +9,7 @@ tags:
   - "AI"
   - "Claude Code"
   - "Code Quality"
-  - "DevTools"
+  - "Developer Tools"
 description: "Anthropic says auto mode catches 89% of dangerous commands against 13.6% for human reviewers, and still calls it not risk-free. The config, hooks, and review habits that keep it honest."
 socialImage: "/images/posts/claude-code-auto-mode-still-needs-a-human/cover.jpg"
 coverAlt: "A red-and-white boom barrier gate lowered across a road, blocking a waiting car"
