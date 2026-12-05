@@ -23,9 +23,11 @@ interface Props {
   seriesMarker?: string;
   pinned?: boolean;
   thumb?: boolean;
+  /** With `thumb`: a smaller image and no description, for the homepage lane where space is tight. */
+  compact?: boolean;
 }
 
-const { post, seriesMarker, pinned = false, thumb = false } = Astro.props;
+const { post, seriesMarker, pinned = false, thumb = false, compact = false } = Astro.props;
 const slug = getPostSlug(post);
 const readTime = getReadingTime(post.body);
 const formattedDate = post.data.date.toLocaleDateString('en-US', {
@@ -37,8 +39,12 @@ const thumbSrc = thumb ? resolveThumb(post) : undefined;
 ---
 
 {thumb ? (
-  <li class="flex gap-4 min-[640px]:gap-5 items-start py-4 border-b border-b-rule-soft">
-    <a href={`/posts/${slug}/`} class="shrink-0 w-28 min-[640px]:w-44" tabindex="-1" aria-hidden="true">
+  <li class:list={[
+    'flex gap-4 min-[640px]:gap-5 items-start border-b border-b-rule-soft',
+    compact ? 'py-3' : 'py-4',
+    pinned && 'border-l-2 border-l-accent pl-3',
+  ]}>
+    <a href={`/posts/${slug}/`} class:list={['shrink-0', compact ? 'w-32 min-[640px]:w-44' : 'w-28 min-[640px]:w-44']} tabindex="-1" aria-hidden="true">
       {thumbSrc ? (
         <img
           src={thumbSrc}
@@ -67,7 +73,7 @@ const thumbSrc = thumb ? resolveThumb(post) : undefined;
         {post.data.category && <span> &middot; {post.data.category}</span>}
         <span> &middot; {readTime}</span>
       </p>
-      {post.data.description && (
+      {post.data.description && !compact && (
         <div class="hidden min-[640px]:block mt-1.5 max-w-[60ch]">
           <p class="text-ink-2 text-sm leading-relaxed line-clamp-2">{post.data.description}</p>
         </div>

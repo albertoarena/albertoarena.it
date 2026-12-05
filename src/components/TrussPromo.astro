@@ -34,6 +34,8 @@ const trussSeries = trussSeriesData.map((entry) => ({
 ---
 
 <div class="border border-rule px-6 py-5">
+	<div class="grid grid-cols-1 min-[560px]:grid-cols-[minmax(0,1fr)_clamp(8rem,30%,14rem)] gap-x-6 gap-y-4 items-start">
+	<div class="min-w-0">
 	<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2.5">
 		<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="project-mark text-ink dark:text-white" aria-hidden="true">
 			<path d="M16 5 L27 26 H5 Z" />
@@ -51,6 +53,11 @@ const trussSeries = trussSeriesData.map((entry) => ({
 	<p class="text-ink-2 max-w-[48ch] mb-5">
 		A live, zoomable ER diagram of your Laravel app's actual database schema, safe to run in production. <strong class="font-semibold text-ink dark:text-white">Structure only, never data.</strong> Now speaks MCP, so a coding agent can read your live schema instead of a stale paste. A companion plugin, filament-truss, brings the same diagram into a Filament panel.
 	</p>
+	</div>
+	<a href="https://trussphp.com/?utm_source=albertoarena.it&amp;utm_medium=referral&amp;utm_campaign=truss-promo" target="_blank" rel="noopener noreferrer" class="hidden min-[560px]:block" tabindex="-1" aria-hidden="true">
+		<img src="/images/projects/truss-diagram.webp" alt="" width="480" height="450" loading="lazy" decoding="async" class="w-full aspect-[1.07/1] object-cover border border-rule" />
+	</a>
+	</div>
 	<div class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm mb-5">
 		<!--
 			/docs has never existed on trussphp.com and returned 404 from this box.

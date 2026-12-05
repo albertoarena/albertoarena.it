@@ -55,17 +55,32 @@ const featuredCover = featured.data.cover
 				<h2 class="font-mono text-xs uppercase tracking-[0.14em] text-ink dark:text-white font-semibold">Building</h2>
 			</div>
 			<TrussPromo />
-			<div class="border border-rule px-5 py-4 mt-5 flex flex-wrap items-baseline justify-between gap-3">
-				<p class="text-ink-2 max-w-[44ch]"><strong class="font-semibold text-ink dark:text-white">Cogway:</strong> interactive explainers for Laravel and PHP, one mechanism at a time.</p>
-				<a href="https://cogway.dev/?utm_source=albertoarena.it&amp;utm_medium=referral&amp;utm_campaign=home" target="_blank" rel="noopener noreferrer" class="font-mono text-sm text-accent hover:underline whitespace-nowrap">cogway.dev &rarr;</a>
+			<div class="border border-rule p-4 mt-5 flex flex-col min-[640px]:flex-row gap-4 items-start">
+				<a href="https://cogway.dev/?utm_source=albertoarena.it&amp;utm_medium=referral&amp;utm_campaign=home" target="_blank" rel="noopener noreferrer" class="shrink-0 w-full min-[640px]:w-44" tabindex="-1" aria-hidden="true">
+					<img src="/images/projects/tile-cogway.webp" alt="" width="640" height="336" loading="lazy" decoding="async" class="w-full aspect-[2.6/1] min-[640px]:aspect-[1.91/1] object-cover border border-rule" />
+				</a>
+				<div class="min-w-0 w-full flex-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+					<p class="text-ink-2 max-w-[44ch]"><strong class="font-semibold text-ink dark:text-white">Cogway:</strong> interactive explainers for Laravel and PHP, one mechanism at a time.</p>
+					<a href="https://cogway.dev/?utm_source=albertoarena.it&amp;utm_medium=referral&amp;utm_campaign=home" target="_blank" rel="noopener noreferrer" class="font-mono text-sm text-accent hover:underline whitespace-nowrap">cogway.dev &rarr;</a>
+				</div>
 			</div>
-			<div class="border border-rule px-5 py-4 mt-5 flex flex-wrap items-baseline justify-between gap-3">
-				<p class="text-ink-2 max-w-[44ch]"><strong class="font-semibold text-ink dark:text-white">Sudo Play:</strong> a macOS menu bar app that picks today's Spotify playlist for your coding mood.</p>
-				<a href="https://sudoplay.dev/?utm_source=albertoarena.it&amp;utm_medium=referral&amp;utm_campaign=home" target="_blank" rel="noopener noreferrer" class="font-mono text-sm text-accent hover:underline whitespace-nowrap">sudoplay.dev &rarr;</a>
+			<div class="border border-rule p-4 mt-5 flex flex-col min-[640px]:flex-row gap-4 items-start">
+				<a href="https://sudoplay.dev/?utm_source=albertoarena.it&amp;utm_medium=referral&amp;utm_campaign=home" target="_blank" rel="noopener noreferrer" class="shrink-0 w-full min-[640px]:w-44" tabindex="-1" aria-hidden="true">
+					<img src="/images/projects/tile-sudo-play.webp" alt="" width="640" height="336" loading="lazy" decoding="async" class="w-full aspect-[2.6/1] min-[640px]:aspect-[1.91/1] object-cover border border-rule" />
+				</a>
+				<div class="min-w-0 w-full flex-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+					<p class="text-ink-2 max-w-[44ch]"><strong class="font-semibold text-ink dark:text-white">Sudo Play:</strong> a macOS menu bar app that picks today's Spotify playlist for your coding mood.</p>
+					<a href="https://sudoplay.dev/?utm_source=albertoarena.it&amp;utm_medium=referral&amp;utm_campaign=home" target="_blank" rel="noopener noreferrer" class="font-mono text-sm text-accent hover:underline whitespace-nowrap">sudoplay.dev &rarr;</a>
+				</div>
 			</div>
-			<div class="border border-rule px-5 py-4 mt-5 flex flex-wrap items-baseline justify-between gap-3">
-				<p class="text-ink-2 max-w-[44ch]"><strong class="font-semibold text-ink dark:text-white">Sudo Hire:</strong> a macOS menu bar app that finds PHP and Laravel jobs you can do from where you live.</p>
-				<a href="https://sudohire.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-sm text-accent hover:underline whitespace-nowrap">sudohire.dev &rarr;</a>
+			<div class="border border-rule p-4 mt-5 flex flex-col min-[640px]:flex-row gap-4 items-start">
+				<a href="https://sudohire.dev/" target="_blank" rel="noopener noreferrer" class="shrink-0 w-full min-[640px]:w-44" tabindex="-1" aria-hidden="true">
+					<img src="/images/projects/tile-sudo-hire.webp" alt="" width="640" height="336" loading="lazy" decoding="async" class="w-full aspect-[2.6/1] min-[640px]:aspect-[1.91/1] object-cover border border-rule" />
+				</a>
+				<div class="min-w-0 w-full flex-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+					<p class="text-ink-2 max-w-[44ch]"><strong class="font-semibold text-ink dark:text-white">Sudo Hire:</strong> a macOS menu bar app that finds PHP and Laravel jobs you can do from where you live.</p>
+					<a href="https://sudohire.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-sm text-accent hover:underline whitespace-nowrap">sudohire.dev &rarr;</a>
+				</div>
 			</div>
 		</div>
 
@@ -114,7 +129,7 @@ const featuredCover = featured.data.cover
 					<p class="font-mono text-xs uppercase tracking-widest text-muted mb-3">&#9733; Pinned</p>
 					<ul>
 						{pinnedPosts.map((post) => (
-							<PostListRow post={post} seriesMarker={getSeriesMarker(post, seriesTotals)} pinned />
+							<PostListRow post={post} seriesMarker={getSeriesMarker(post, seriesTotals)} pinned thumb compact />
 						))}
 					</ul>
 				</div>
@@ -122,7 +137,7 @@ const featuredCover = featured.data.cover
 
 			<ul class="border-t border-rule">
 				{listPosts.map((post) => (
-					<PostListRow post={post} seriesMarker={getSeriesMarker(post, seriesTotals)} />
+					<PostListRow post={post} seriesMarker={getSeriesMarker(post, seriesTotals)} thumb compact />
 				))}
 			</ul>
 		</div>
