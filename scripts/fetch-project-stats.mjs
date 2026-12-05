@@ -29,6 +29,8 @@ const PACKAGIST_PACKAGES = [
   'albertoarena/laravel-netsons-deploy',
 ];
 const NPM_PACKAGES = ['@albertoarena/envaudit'];
+// Projects with GitHub releases but no package: version only, no installs.
+const GITHUB_RELEASES = ['albertoarena/laravel-c64'];
 
 function parseVersionParts(v) {
   return v.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
@@ -75,6 +77,15 @@ async function fetchNpm(pkg) {
   };
 }
 
+async function fetchGithubRelease(repo) {
+  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+    headers: { Accept: 'application/vnd.github+json' },
+  });
+  if (!res.ok) throw new Error(`GitHub ${repo}: HTTP ${res.status}`);
+  const release = await res.json();
+  return { version: release.tag_name ?? null, installs: null };
+}
+
 async function main() {
   const stats = {};
 
@@ -91,6 +102,15 @@ async function main() {
     try {
       console.log(`Fetching npm: ${pkg}...`);
       stats[pkg] = await fetchNpm(pkg);
+    } catch (err) {
+      console.error(`  failed: ${err.message} — leaving out of the cache, page will show a dash`);
+    }
+  }
+
+  for (const repo of GITHUB_RELEASES) {
+    try {
+      console.log(`Fetching GitHub release: ${repo}...`);
+      stats[repo] = await fetchGithubRelease(repo);
     } catch (err) {
       console.error(`  failed: ${err.message} — leaving out of the cache, page will show a dash`);
     }

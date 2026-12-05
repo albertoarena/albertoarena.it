@@ -23,7 +23,7 @@ const openSourceProjects = projects.filter((p) => p.status !== 'professional');
 const professionalProjects = projects.filter((p) => p.status === 'professional');
 
 function statsFor(project: (typeof projects)[number]) {
-  const key = project.packagist ?? project.npmPackage;
+  const key = project.packagist ?? project.npmPackage ?? project.githubRelease;
   return key ? (projectStats as Record<string, { version: string | null; installs: number | null }>)[key] : undefined;
 }
 

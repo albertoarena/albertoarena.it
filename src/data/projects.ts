@@ -14,6 +14,8 @@ export interface Project {
   packagist?: string;
   /** npm package name, same purpose as `packagist` for the one Node project. */
   npmPackage?: string;
+  /** "owner/repo" for a project with GitHub releases but no package: supplies the version column, no installs. */
+  githubRelease?: string;
   videoPlaylist?: string;
 }
 
@@ -187,6 +189,17 @@ export const projects: Project[] = [
     featured: true,
     year: '2026',
     packagist: 'albertoarena/laravel-netsons-deploy',
+  },
+  {
+    name: 'Laravel 64',
+    description:
+      'A very small Laravel-shaped framework in Commodore 64 BASIC V2: a route table, guarded routes with middleware, view templates and a few Artisan commands. Runs in the VICE emulator, with tests. A fun experiment.',
+    tech: ['Commodore 64', 'BASIC', 'Laravel', 'Retro'],
+    github: 'https://github.com/albertoarena/laravel-c64',
+    githubRelease: 'albertoarena/laravel-c64',
+    status: 'active',
+    featured: true,
+    year: '2026',
   },
   {
     name: 'SafariOffice for Accommodations',

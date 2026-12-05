@@ -1,26 +1,30 @@
 {
   "albertoarena/laravel-truss": {
     "version": "v1.16.0",
-    "installs": 76665
+    "installs": 101612
   },
   "albertoarena/filament-truss": {
     "version": "v1.1.0",
-    "installs": 924
+    "installs": 1519
   },
   "albertoarena/laravel-event-sourcing-generator": {
     "version": "v1.1.3",
-    "installs": 14174
+    "installs": 14678
   },
   "albertoarena/filament-event-sourcing": {
     "version": "v1.2.0",
-    "installs": 36
+    "installs": 39
   },
   "albertoarena/laravel-netsons-deploy": {
     "version": "v1.13.0",
-    "installs": 588
+    "installs": 598
   },
   "@albertoarena/envaudit": {
     "version": "v1.1.0",
-    "installs": 1116
+    "installs": 1163
+  },
+  "albertoarena/laravel-c64": {
+    "version": "v1.0.0",
+    "installs": null
   }
 }
