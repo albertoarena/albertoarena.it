@@ -68,6 +68,7 @@ Cover images for some posts are sourced from **[Unsplash](https://unsplash.com)*
 | [My Claude Code Output Style Needed Tests](/posts/my-claude-code-output-style-needed-tests/) | A brown teapot, a cup of tea and a closed notebook on a small round table | [Kelly Sikkema](https://unsplash.com/@kellysikkema) on Unsplash |
 | [Passing tests do not make an AI-built app safe](/posts/passing-tests-do-not-make-an-ai-built-app-safe/) | A black and white photo of a long, dim hotel corridor with doors along one side | [Marco Lastella](https://unsplash.com/photos/oDVujMBJGeU) on Unsplash |
 | [What Laravel Rust means for a PHP developer](/posts/what-laravel-rust-means-for-a-php-developer/) | Two bridges over the same calm river in black and white, a modern concrete one and an older steel one | [Mathew Schwartz](https://unsplash.com/@cadop) on Unsplash |
+| [Five questions Rust asks that PHP never did](/posts/five-questions-rust-asks-that-php-never-did/) | A rusty padlock hanging from the end of an old chain, against a blurred field | [Meritt Thomas](https://unsplash.com/photos/0nDC2QgBojY) on Unsplash |
 
 ## Diagrams
 

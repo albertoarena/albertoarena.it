@@ -14,6 +14,9 @@ socialImage: "/images/posts/what-laravel-rust-means-for-a-php-developer/cover.jp
 coverAlt: "Due ponti sullo stesso fiume calmo in bianco e nero, uno moderno in cemento a sinistra e uno più vecchio in acciaio a destra, con i loro riflessi nell'acqua"
 lang: it
 translationOf: what-laravel-rust-means-for-a-php-developer
+series:
+  slug: "laravel-beyond-php"
+  order: 1
 ---
 
 La sera del 1° dicembre, durante Laravel Presents, Laravel ha annunciato Laravel Rust. Ne ho scritto in diretta sui social e ho detto che volevo capire cosa resta uguale per noi sviluppatori PHP. Questo articolo è il mio tentativo di rispondere a quella domanda, dopo aver letto l'annuncio e le pagine che lo accompagnano. È anche un elenco delle cose che ancora mi confondono. Non sono contrario al cambiamento. Ho letto di Rust e di Go e sono contento di imparare un nuovo linguaggio, perché penso che gli sviluppatori debbano restare dinamici. Ma non sarei onesto se dicessi di aver provato solo entusiasmo.

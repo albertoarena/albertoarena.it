@@ -36,6 +36,12 @@ export const seriesRegistry: SeriesEntry[] = [
     pinned: true,
   },
   {
+    slug: 'laravel-beyond-php',
+    title: 'Laravel beyond PHP',
+    metaLabel: 'Laravel beyond PHP series',
+    description: 'Laravel Rust and Laravel Go from the point of view of a PHP developer: what stays the same, what changes, and what the compiler asks of you.',
+  },
+  {
     slug: 'event-sourcing',
     title: 'Event sourcing',
     metaLabel: 'event sourcing thread',

@@ -2,6 +2,9 @@
 title: "What Laravel Rust means for a PHP developer"
 date: "2026-12-02T09:00:00.000Z"
 template: "post"
+series:
+  slug: "laravel-beyond-php"
+  order: 1
 draft: false
 slug: "what-laravel-rust-means-for-a-php-developer"
 category: "Laravel"
