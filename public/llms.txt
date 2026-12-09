@@ -11,6 +11,7 @@ Alberto Arena is a Senior Software Engineer based in Sicily, Italy, with a backg
 
 ## Posts
 
+- [The Rust I thought I understood](https://albertoarena.it/posts/the-rust-i-thought-i-understood/): Moving to Laravel Rust or Go with an AI agent feels easy, because you can read the code. A small test showed me where reading ends and maintaining begins, and what to check before you trust it.
 - [Five questions Rust asks that PHP never did](https://albertoarena.it/posts/five-questions-rust-asks-that-php-never-did/): Moving from PHP to Rust is not only a change of syntax. Here are five questions the Rust compiler asks that PHP never did, with real Laravel Rust code and real compiler errors.
 - [What Laravel Rust means for a PHP developer](https://albertoarena.it/posts/what-laravel-rust-means-for-a-php-developer/): Laravel announced a Rust version of the framework, now in beta. Here is what I think stays the same for PHP developers, what worries me, and what we can do today.
 - [What I learned at LaravelDay 2026](https://albertoarena.it/posts/what-i-learned-at-laravelday-2026/): I spent a day at LaravelDay 2026 in Verona. Here is what I learned from the talks, why I think going to conferences is worth it, and why PHP is still alive.
