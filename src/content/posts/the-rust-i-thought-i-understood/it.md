@@ -1,6 +1,6 @@
 ---
 title: "Il Rust che pensavo di aver capito"
-date: "2026-12-10T09:00:00.000Z"
+date: "2026-12-09T10:00:00.000Z"
 template: "post"
 draft: false
 category: "Laravel"
