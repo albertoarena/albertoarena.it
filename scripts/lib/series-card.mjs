@@ -8,6 +8,8 @@
 export const MAX_LISTED = 10;
 /** Past MAX_LISTED, the card shows this many of the newest posts. */
 export const LATEST_LISTED = 6;
+/** Largest series whose rows may wrap to two lines. */
+export const SPACIOUS_MAX = 6;
 
 /** Subtitle: the description up to its first colon, without a final period. */
 export function cardSubtitle(description = '') {
@@ -15,13 +17,21 @@ export function cardSubtitle(description = '') {
   return cut.replace(/\.$/, '');
 }
 
+/** Rough characters per line of the numbered list at this type size (Plex Sans averages ~0.47em, measured on the rendered cards). */
+function charsPerLine(size, columnWidth) {
+  return Math.floor((columnWidth - size - 28) / (size * 0.47));
+}
+
 /**
- * Row label: the title up to its first ": ", ", " or ". " break, so
- * "Agent Teams: Why..." reads "Agent Teams". A colon inside a word
- * ("schema:show") is not a break.
+ * Row label. `lines` is how many lines the row may take. A ": " break always cuts, so "Agent Teams: Why..." reads
+ * "Agent Teams". A ", " or ". " break cuts only when the full title would not
+ * fit on two lines, because those tails often carry the point of the title
+ * ("..., so I built one"). A colon inside a word ("schema:show") is not a break.
  */
-export function cardRowTitle(title) {
-  return title.split(/[:,.] /)[0].trim();
+export function cardRowTitle(title, size = 24, columnWidth = 476, lines = 2) {
+  const head = title.split(': ')[0].trim();
+  const fits = head.length <= lines * charsPerLine(size, columnWidth) * 0.9;
+  return fits ? head : head.split(/[,.] /)[0].trim();
 }
 
 /**
@@ -30,10 +40,15 @@ export function cardRowTitle(title) {
  * numbered by their real position, and `hidden` says how many were left out.
  */
 export function cardRows(titles) {
-  const short = titles.map(cardRowTitle);
+  const size = listFontSize(titles.length);
+  // A dense card has no vertical room for rows that wrap, so only a series of
+  // up to SPACIOUS_MAX posts may keep a two-line title.
+  const lines = titles.length <= SPACIOUS_MAX ? 2 : 1;
+  const columnWidth = columnWidthFor(titles.length);
+  const short = titles.map((t) => cardRowTitle(t, size, columnWidth, lines));
   // Two posts can shorten to the same words. Those rows retry with the colon
   // break alone, then keep their full title if that still collides.
-  const colon = titles.map((t) => t.split(': ')[0].trim());
+  const colon = titles.map((t) => cardRowTitle(t.split(': ')[0], size, columnWidth, lines));
   const clash = (list, i) => list.filter((t) => t === list[i]).length > 1;
   const all = titles.map((full, i) => ({
     n: i + 1,
@@ -49,8 +64,15 @@ export function cardEyebrow(count) {
   return `Series · ${count} ${count === 1 ? 'article' : 'articles'}`;
 }
 
+/** A short series runs down one wide column; a longer one uses two. */
+export const SINGLE_COLUMN_MAX = 3;
+export function columnWidthFor(rowCount) {
+  return rowCount <= SINGLE_COLUMN_MAX ? 960 : 476;
+}
+
 /** Two columns filled row by row (01 left, 02 right, 03 left...), as in the model card. */
 export function splitColumns(rows) {
+  if (rows.length <= SINGLE_COLUMN_MAX) return [rows];
   return [rows.filter((_, i) => i % 2 === 0), rows.filter((_, i) => i % 2 === 1)];
 }
 

@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { parse as parseYaml } from 'yaml';
-import { cardSubtitle, cardRows, cardEyebrow, splitColumns, listFontSize } from './lib/series-card.mjs';
+import { cardSubtitle, cardRows, cardEyebrow, splitColumns, listFontSize, columnWidthFor } from './lib/series-card.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'public/images/series');
@@ -53,13 +53,14 @@ function trussMark(size) {
 
 function list(rows, hidden) {
   const size = listFontSize(rows.length);
-  const [left, right] = splitColumns(rows);
-  const column = (items) => el('div', { flexDirection: 'column', width: 480, gap: 18 }, items.map((r) =>
+  const columns = splitColumns(rows);
+  const colWidth = columnWidthFor(rows.length);
+  const column = (items) => el('div', { flexDirection: 'column', width: colWidth + 4, gap: 18 }, items.map((r) =>
     el('div', { alignItems: 'flex-start' }, [
       el('div', { fontFamily: 'Mono', fontWeight: 600, fontSize: size, lineHeight: 1.2, color: T.accent, width: size + 28 }, String(r.n).padStart(2, '0')),
-      el('div', { fontFamily: 'Sans', fontWeight: 400, fontSize: size, color: T.ink, width: 476 - size - 28, lineHeight: 1.2, maxHeight: Math.round(size * 1.2 * 2), overflow: 'hidden' }, r.title),
+      el('div', { fontFamily: 'Sans', fontWeight: 400, fontSize: size, color: T.ink, width: colWidth - size - 28, lineHeight: 1.2, maxHeight: Math.round(size * 1.2 * 2), overflow: 'hidden' }, r.title),
     ])));
-  const kids = [el('div', { gap: 56 }, [column(left), column(right)])];
+  const kids = [el('div', { gap: 56 }, columns.map(column))];
   if (hidden) kids.push(el('div', { fontFamily: 'Mono', fontSize: 20, color: T.muted, marginTop: 22 }, `${hidden} earlier articles on the series page`));
   return el('div', { flexDirection: 'column' }, kids);
 }
@@ -69,7 +70,7 @@ function card({ slug, title, description, titles }) {
   const { rows, hidden } = cardRows(titles);
   const subtitle = isTruss ? 'Structure only, never data.' : cardSubtitle(description);
   const eyebrow = el('div', { alignItems: 'center', gap: 18 }, [
-    ...(isTruss ? [] : [el('div', { width: 34, height: 2, backgroundColor: T.accent })]),
+    el('div', { width: 34, height: 2, backgroundColor: T.accent }),
     el('div', { fontFamily: 'Mono', fontSize: 20, letterSpacing: 4, textTransform: 'uppercase', color: T.muted }, cardEyebrow(titles.length)),
   ]);
   const heading = el('div', { alignItems: 'center', gap: 28, marginTop: 14 }, [

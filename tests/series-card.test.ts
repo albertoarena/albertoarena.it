@@ -16,10 +16,19 @@ describe('series card wording', () => {
     expect(cardSubtitle("Building a live, zoomable ER diagram.")).toBe('Building a live, zoomable ER diagram');
   });
 
-  it('cuts a row title at a break but not at a colon inside a word', () => {
+  it('always cuts a row title at a colon break, never at a colon inside a word', () => {
     expect(cardRowTitle('Agent Teams: Why I Do Not Let My Reviewer See My Reasoning')).toBe('Agent Teams');
-    expect(cardRowTitle('We Became Editors-in-Chief, and Nobody Trained Us')).toBe('We Became Editors-in-Chief');
-    expect(cardRowTitle("There's no artisan schema:show, so I built one")).toBe("There's no artisan schema:show");
+    expect(cardRowTitle("There's no artisan schema:show, so I built one")).toBe("There's no artisan schema:show, so I built one");
+  });
+
+  it('allows one line per title on a dense card', () => {
+    expect(cardRowTitle('We Became Editors-in-Chief, and Nobody Trained Us', 24, 476, 1)).toBe('We Became Editors-in-Chief');
+  });
+
+  it('cuts at a comma or period only when the title would not fit two lines', () => {
+    expect(cardRowTitle('I built a Laravel event-sourcing generator, then the AI version')).toBe('I built a Laravel event-sourcing generator, then the AI version');
+    const long = 'A very long title that goes on and on about many different things, and then some more words follow it here';
+    expect(cardRowTitle(long)).toBe('A very long title that goes on and on about many different things');
   });
 
   it('keeps the full title when two short labels would be identical', () => {
@@ -35,6 +44,11 @@ describe('series card wording', () => {
   it('says "1 article" for a single post', () => {
     expect(cardEyebrow(1)).toBe('Series · 1 article');
     expect(cardEyebrow(10)).toBe('Series · 10 articles');
+  });
+
+  it('runs a series of three or fewer down one column', () => {
+    const rows = [1, 2, 3].map((n) => ({ n, title: String(n) }));
+    expect(splitColumns(rows)).toHaveLength(1);
   });
 
   it('fills two columns row by row', () => {
