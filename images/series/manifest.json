@@ -1,0 +1,47 @@
+{
+  "truss": [
+    "There's no artisan schema:show, so I built one",
+    "The schema doctor is in",
+    "I gave my schema viewer your app's colours",
+    "My coding agent kept inventing columns",
+    "The bug that only showed up once strangers could paste a schema",
+    "The Laravel schema nobody chose"
+  ],
+  "how-to-use-ai": [
+    "AI Code Hallucinations: When Your AI Writes Confident Nonsense",
+    "We Became Editors-in-Chief, and Nobody Trained Us",
+    "Claude Code Auto Mode: What Still Needs a Human",
+    "Context Engineering: The Discipline That Keeps AI From Writing Slop",
+    "Agent Teams: Why I Don't Let My Reviewer See My Reasoning",
+    "I told Claude not to sign my commits. It signed 25 of them",
+    "The Effort Was the Filter",
+    "The Sound of Silence: What Your AI Agent Does Not Tell You",
+    "What I Learned From My First Claude Code Cloud Sessions",
+    "Passing tests do not make an AI-built app safe"
+  ],
+  "laravel-beyond-php": [
+    "What Laravel Rust means for a PHP developer",
+    "Five questions Rust asks that PHP never did",
+    "The Rust I thought I understood"
+  ],
+  "event-sourcing": [
+    "Create a domain using Spatie event sourcing",
+    "Event Sourcing with a Little Help from AI (a Claude Code Skill)",
+    "What if every Filament write went through an aggregate?",
+    "10,000 downloads",
+    "I built a Laravel event-sourcing generator, then the AI version"
+  ],
+  "claude-md": [
+    "CLAUDE.md Is RAM, Not Disk: A Memory Model for Claude Code Projects",
+    "Claude's Working Memory Is Smaller Than You Think",
+    "CLAUDE.md Is RAM, Skills Are Not Disk: The Four-Tier Memory Model for Claude Code"
+  ],
+  "claude-goal-loop": [
+    "Claude Code /goal vs /loop: Stop Typing, Keep Going",
+    "Claude Code Routines: A Third Way Beyond /goal and /loop"
+  ],
+  "ci": [
+    "Your .env files are lying to you",
+    "Deploying Laravel to Netsons with GitHub Actions"
+  ]
+}

@@ -1,0 +1,451 @@
+<!DOCTYPE html><html lang="it" class="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/x-icon" href="/favicon.ico"><link rel="canonical" href="https://albertoarena.it/posts/five-questions-rust-asks-that-php-never-did/it/"><link rel="alternate" hreflang="en" href="https://albertoarena.it/posts/five-questions-rust-asks-that-php-never-did/"><link rel="alternate" hreflang="it" href="https://albertoarena.it/posts/five-questions-rust-asks-that-php-never-did/it/"><link rel="alternate" hreflang="x-default" href="https://albertoarena.it/posts/five-questions-rust-asks-that-php-never-did/"><link rel="sitemap" href="/sitemap-index.xml"><link rel="alternate" type="application/rss+xml" title="A blog by Alberto Arena" href="/rss.xml"><!-- Preload the body serif and the mono weight actually used at first paint --><link rel="preload" as="font" type="font/woff2" href="/_astro/source-serif-4-latin-wght-normal.DMe4EKeb.woff2" crossorigin="anonymous"><link rel="preload" as="font" type="font/woff2" href="/_astro/ibm-plex-mono-latin-400-normal.B6RhGwqP.woff2" crossorigin="anonymous"><title>Cinque domande che Rust ti fa e PHP non ti ha mai fatto</title><meta name="description" content="Passare da PHP a Rust non è solo un cambio di sintassi. Ecco cinque domande che il compilatore Rust ti fa e PHP non ti ha mai fatto, con codice Laravel Rust e messaggi di errore del compilatore reali."><meta name="author" content="Alberto Arena"><!-- Open Graph / Facebook --><meta property="og:type" content="article"><meta name="fediverse:creator" content="@albertoarena@phpc.social"><meta property="og:url" content="https://albertoarena.it/posts/five-questions-rust-asks-that-php-never-did/it/"><meta property="og:title" content="Cinque domande che Rust ti fa e PHP non ti ha mai fatto"><meta property="og:description" content="Passare da PHP a Rust non è solo un cambio di sintassi. Ecco cinque domande che il compilatore Rust ti fa e PHP non ti ha mai fatto, con codice Laravel Rust e messaggi di errore del compilatore reali."><meta property="og:image" content="https://albertoarena.it/images/posts/five-questions-rust-asks-that-php-never-did/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Un lucchetto arrugginito appeso all'estremità di una vecchia catena, su uno sfondo sfocato"><meta property="og:site_name" content="A blog by Alberto Arena"><!-- Twitter --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://albertoarena.it/posts/five-questions-rust-asks-that-php-never-did/it/"><meta name="twitter:title" content="Cinque domande che Rust ti fa e PHP non ti ha mai fatto"><meta name="twitter:description" content="Passare da PHP a Rust non è solo un cambio di sintassi. Ecco cinque domande che il compilatore Rust ti fa e PHP non ti ha mai fatto, con codice Laravel Rust e messaggi di errore del compilatore reali."><meta name="twitter:image" content="https://albertoarena.it/images/posts/five-questions-rust-asks-that-php-never-did/cover.jpg"><meta name="twitter:image:alt" content="Un lucchetto arrugginito appeso all'estremità di una vecchia catena, su uno sfondo sfocato"><meta name="twitter:creator" content="@alberto_arena"><!-- Structured data --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://albertoarena.it/#person","name":"Alberto Arena","url":"https://albertoarena.it/pages/about/","image":"https://albertoarena.it/photo.jpg","jobTitle":"Senior Software Engineer","sameAs":["https://x.com/alberto_arena","https://www.linkedin.com/in/alberto-arena-ba44a624/","https://github.com/albertoarena","https://www.youtube.com/@AlbertoArenaDev","https://dev-null.sh/@albertoarena"]},{"@type":"WebSite","@id":"https://albertoarena.it/#website","name":"A blog by Alberto Arena","url":"https://albertoarena.it","publisher":{"@id":"https://albertoarena.it/#person"}}]}</script><!-- Theme color, kept in sync with the --accent token per theme --><meta name="theme-color" content="#0b5fd0"><!-- Theme script (prevent flash) --><script>
+      const THEME_COLOR = { light: '#0b5fd0', dark: '#5eb3ff' };
+
+      function setThemeColorMeta(theme) {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', THEME_COLOR[theme]);
+      }
+
+      function applyTheme() {
+        const theme = (() => {
+          if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+            return localStorage.getItem('theme');
+          }
+          if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            return 'dark';
+          }
+          return 'light';
+        })();
+
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.classList.remove('light');
+        } else {
+          document.documentElement.classList.add('light');
+          document.documentElement.classList.remove('dark');
+        }
+        setThemeColorMeta(theme);
+      }
+
+      // Apply theme immediately
+      applyTheme();
+
+      // Re-apply after View Transitions swap
+      document.addEventListener('astro:after-swap', applyTheme);
+
+      // Also handle before swap to prevent flash
+      document.addEventListener('astro:before-swap', (event) => {
+        const theme = localStorage.getItem('theme') ||
+          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        event.newDocument.documentElement.classList.toggle('dark', theme === 'dark');
+        event.newDocument.documentElement.classList.toggle('light', theme === 'light');
+      });
+
+      // Reflect an in-page toggle click immediately, no swap involved
+      document.addEventListener('theme-changed', (event) => setThemeColorMeta(event.detail.theme));
+    </script><!-- Reading mode script (prevent flash, post pages only) --><script>
+      function applyReadingMode() {
+        const onPost = location.pathname.startsWith('/posts/');
+        if (onPost && localStorage.getItem('reading-mode') === '1') {
+          document.documentElement.setAttribute('data-reading', '');
+        } else {
+          document.documentElement.removeAttribute('data-reading');
+        }
+      }
+
+      // Apply immediately
+      applyReadingMode();
+
+      // Re-apply after View Transitions swap
+      document.addEventListener('astro:after-swap', applyReadingMode);
+
+      // Also handle before swap to prevent flash
+      document.addEventListener('astro:before-swap', (event) => {
+        const onPost = event.to.pathname.startsWith('/posts/');
+        const on = onPost && localStorage.getItem('reading-mode') === '1';
+        event.newDocument.documentElement.toggleAttribute('data-reading', on);
+      });
+    </script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B1s6EZz0.js"></script><!--
+      Google Consent Mode v2 defaults, plus the GTM loader itself.
+      Nothing is fetched from Google until __loadGTM runs, which happens only
+      on an "Accept" click (CookieConsent.astro) or, for a returning visitor,
+      once here below when prior consent is read back from storage. Consent
+      Mode alone would suppress the cookie while still loading the tag; this
+      withholds the request too, which is what the privacy policy promises.
+    --><script>(function(){const gtmId = "GTM-PDQBJBL3";
+
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ dataLayer.push(arguments); }
+      // define:vars wraps this whole script in an IIFE, so gtag is not
+      // global by default — CookieConsent.astro's withdrawal control needs
+      // to reach it from outside this closure.
+      window.gtag = gtag;
+
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+
+      window.__loadGTM = function() {
+        if (!gtmId || window._gtmLoaded) return;
+        window._gtmLoaded = true;
+
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+
+        (function(w,d,s,l,i){
+          w[l]=w[l]||[];
+          w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'});
+          var f=d.getElementsByTagName(s)[0],
+              j=d.createElement(s), dl=l!='dataLayer'?'&l='+l:'';
+          j.async=true;
+          j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+          f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer',gtmId);
+
+        // Push page_view on each SPA navigation (View Transitions) — registered once
+        document.addEventListener('astro:after-swap', function() {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({
+            event: 'page_view',
+            page_location: window.location.href,
+            page_path: window.location.pathname,
+            page_title: document.title,
+          });
+        });
+      };
+
+      if (localStorage.getItem('cookieConsent') === 'accepted') {
+        window.__loadGTM();
+      }
+    })();</script><link rel="stylesheet" href="/_astro/index.g0YCTAE6.css">
+<style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media(prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}[data-astro-transition-scope]{animation:none!important}}
+</style><style>[data-astro-transition-scope="astro-x7c3hxqt-1"] { view-transition-name: newsletter-signup; }@layer astro { ::view-transition-old(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head> <body class="min-h-screen"> <a href="#main-content" class="skip-to-content">Skip to content</a>   <div class="post-shell min-[900px]:grid min-[900px]:grid-cols-[14rem_minmax(0,1fr)] min-[1180px]:grid-cols-[14rem_minmax(0,1fr)_15rem]"> <aside class="relative border-b min-[900px]:border-b-0 min-[900px]:border-r border-rule
+    flex flex-row min-[900px]:flex-col flex-wrap min-[900px]:flex-nowrap
+    items-start gap-x-7 gap-y-3 min-[900px]:gap-y-6
+    px-5 py-5 min-[900px]:pl-5 min-[900px]:pr-6 min-[900px]:pt-9 min-[900px]:pb-8
+    min-[900px]:sticky min-[900px]:top-0 min-[900px]:self-start
+    min-[900px]:h-screen min-[900px]:w-56 min-[900px]:shrink-0
+    print:hidden"> <div class="rail-ticks hidden min-[900px]:block absolute left-0 top-0 bottom-0 w-1.5" aria-hidden="true"></div> <div class="w-full min-[900px]:w-auto min-[900px]:border-b-[3px] min-[900px]:border-double min-[900px]:border-rule min-[900px]:pb-2.5"> <a href="/" class="font-sans font-semibold text-base leading-tight tracking-tight text-ink dark:text-white hover:text-accent transition-colors"> Alberto Arena </a> <div class="font-mono text-[0.6875rem] uppercase tracking-[0.11em] text-muted mt-1.5"> Senior Software Engineer </div> </div> <nav class="flex flex-row min-[900px]:flex-col flex-wrap gap-x-4 gap-y-0.5 items-baseline min-[900px]:items-stretch" aria-label="Reading"> <div class="hidden min-[900px]:block font-mono text-xs uppercase tracking-[0.16em] text-muted/75 mb-1" aria-hidden="true"> read </div> <a href="/writing/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>writing </a><a href="/series/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>series </a><a href="/cheatsheets/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>cheatsheets </a> </nav><nav class="flex flex-row min-[900px]:flex-col flex-wrap gap-x-4 gap-y-0.5 items-baseline min-[900px]:items-stretch" aria-label="Projects"> <div class="hidden min-[900px]:block font-mono text-xs uppercase tracking-[0.16em] text-muted/75 mb-1" aria-hidden="true"> build </div> <a href="https://trussphp.com/?utm_source=albertoarena.it&utm_medium=referral&utm_campaign=site-nav" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>truss </a><a href="https://cogway.dev/?utm_source=albertoarena.it&utm_medium=referral&utm_campaign=site-nav" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>cogway </a><a href="https://sudoplay.dev/?utm_source=albertoarena.it&utm_medium=referral&utm_campaign=site-nav" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>sudoplay </a><a href="https://sudohire.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>sudohire </a><a href="https://phplives.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>phplives </a><a href="/projects/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>projects </a><a href="https://www.youtube.com/@AlbertoArenaDev" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>videos </a> </nav><nav class="flex flex-row min-[900px]:flex-col flex-wrap gap-x-4 gap-y-0.5 items-baseline min-[900px]:items-stretch" aria-label="Work with me"> <div class="hidden min-[900px]:block font-mono text-xs uppercase tracking-[0.16em] text-muted/75 mb-1" aria-hidden="true"> work </div> <a href="/pages/consulting/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>consulting </a><a href="/subscribe/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>subscribe </a><a href="/pages/about/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>about </a> </nav> <div class="w-full min-[900px]:w-auto min-[900px]:mt-auto font-mono text-[0.6875rem] leading-relaxed text-muted flex flex-col gap-1"> <span>Sicily, Italy</span> <span class="flex items-center gap-1.5 mb-1.5"> <span class="inline-block w-[0.45rem] h-[0.45rem] rounded-full bg-ok shrink-0" aria-hidden="true"></span>
+Open to work from November
+</span> <span class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-rule pt-1.5"> <a href="https://github.com/albertoarena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">GitHub</a> <a href="https://x.com/alberto_arena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">X</a> <a href="https://www.linkedin.com/in/alberto-arena-ba44a624/" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">LinkedIn</a> <a href="https://dev-null.sh/@albertoarena" target="_blank" rel="me noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">dev-null</a> <a href="https://phpc.social/@albertoarena" target="_blank" rel="me noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">Mastodon</a> </span>  </div> </aside> <div class="post-shell-main min-w-0 min-[900px]:col-start-2"> <div class="flex justify-end px-6 pt-6 min-[900px]:px-8 min-[900px]:pt-8"> <button data-theme-toggle type="button" class="p-2 text-muted hover:text-accent transition-colors focus:outline-none focus:ring-2 focus:ring-accent" aria-label="Toggle dark mode"> <!-- Sun icon (shown in dark mode to switch to light) --> <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path> </svg> <!-- Moon icon (shown in light mode to switch to dark) --> <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path> </svg> </button> <script type="module">function t(){const e=document.documentElement.classList.contains("dark"),c=e?"light":"dark";e?(document.documentElement.classList.remove("dark"),document.documentElement.classList.add("light"),localStorage.setItem("theme","light")):(document.documentElement.classList.add("dark"),document.documentElement.classList.remove("light"),localStorage.setItem("theme","dark")),document.dispatchEvent(new CustomEvent("theme-changed",{detail:{theme:c}}))}function n(){document.querySelectorAll("[data-theme-toggle]").forEach(e=>{e.removeEventListener("click",t),e.addEventListener("click",t)})}n();document.addEventListener("astro:after-swap",n);</script> </div> <main id="main-content" class="px-6 pb-12 min-[900px]:px-8 min-[900px]:pb-16"> <article class="post-content"> <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Cinque domande che Rust ti fa e PHP non ti ha mai fatto","description":"Passare da PHP a Rust non è solo un cambio di sintassi. Ecco cinque domande che il compilatore Rust ti fa e PHP non ti ha mai fatto, con codice Laravel Rust e messaggi di errore del compilatore reali.","image":"https://albertoarena.it/images/posts/five-questions-rust-asks-that-php-never-did/cover.jpg","datePublished":"2026-12-07T06:30:00.000Z","author":{"@id":"https://albertoarena.it/#person"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://albertoarena.it/posts/five-questions-rust-asks-that-php-never-did/it/"}}</script> <header class="mb-8 ledger-measure"> <p class="eyebrow font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-accent mb-3"> Laravel </p> <h1 class="font-sans text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[1.15] tracking-[-0.025em] font-[660] mb-4 max-w-[26ch] text-ink dark:text-white"> Cinque domande che Rust ti fa e PHP non ti ha mai fatto </h1> <p class="standfirst text-lg text-ink-2 mb-6 max-w-[60ch]"> Passare da PHP a Rust non è solo un cambio di sintassi. Ecco cinque domande che il compilatore Rust ti fa e PHP non ti ha mai fatto, con codice Laravel Rust e messaggi di errore del compilatore reali. </p> <div class="meta font-mono text-xs text-muted flex flex-wrap items-center gap-x-4 gap-y-1 border-t-[3px] border-double border-b-[3px] border-rule py-3"> <time datetime="2026-12-07T06:30:00.000Z">7 dicembre 2026</time> <span>8 min read</span> <span class="font-mono"> <a href="/posts/five-questions-rust-asks-that-php-never-did/" class="text-accent hover:underline">EN</a> <span class="text-muted"> &middot; </span> <a href="/posts/five-questions-rust-asks-that-php-never-did/it/" aria-current="page" class="text-ink dark:text-white font-semibold">IT</a> </span> <span>2° in Laravel beyond PHP series</span>  </div> </header>  <figure class="mb-10"> <img src="/images/posts/five-questions-rust-asks-that-php-never-did/cover.jpg" alt="Un lucchetto arrugginito appeso all'estremità di una vecchia catena, su uno sfondo sfocato" width="1200" height="628" loading="eager" fetchpriority="high" class="w-full aspect-[1.91/1] object-cover border border-rule"> </figure> <details class="toc-mobile min-[1180px]:hidden mb-8 border border-rule px-4 py-3 not-prose"> <summary class="font-mono text-xs uppercase tracking-[0.1em] text-muted cursor-pointer"> In questa pagina </summary> <ul class="toc-list mt-3 font-mono text-sm leading-relaxed"> <li> <a href="#chi-possiede-questo-valore" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">Chi possiede questo valore?</a> </li><li> <a href="#chi-può-modificarlo" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">Chi può modificarlo?</a> </li><li> <a href="#può-mancare" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">Può mancare?</a> </li><li> <a href="#cosa-può-fallire" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">Cosa può fallire?</a> </li><li> <a href="#chi-altro-lo-sta-guardando" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">Chi altro lo sta guardando?</a> </li><li> <a href="#cosa-cambia-per-chi-legge-il-codice" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">Cosa cambia per chi legge il codice</a> </li> </ul> </details> <details class="series-mobile min-[1180px]:hidden mb-8 border border-rule px-4 py-3 not-prose"> <summary class="font-mono text-xs uppercase tracking-[0.1em] text-muted cursor-pointer"> Laravel beyond PHP series </summary> <ul class="mt-3 font-mono text-sm leading-relaxed"> <li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">1</span> <a href="/posts/what-laravel-rust-means-for-a-php-developer/it/" class="text-ink-2 hover:text-accent">Cosa significa Laravel Rust per uno sviluppatore PHP</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">2</span> <span class="text-accent font-semibold">Cinque domande che Rust ti fa e PHP non ti ha mai fatto</span> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">3</span> <a href="/posts/the-rust-i-thought-i-understood/it/" class="text-ink-2 hover:text-accent">Il Rust che pensavo di aver capito</a> </li> </ul> <a href="/series/laravel-beyond-php/" class="block mt-3 pt-3 border-t border-rule-soft font-mono text-sm text-accent hover:underline"> Vedi la serie &rarr;
+</a> </details> <!-- Prose body at reading measure --> <div class="prose dark:prose-invert ledger-measure">  <p>Dopo il mio <a href="/posts/what-laravel-rust-means-for-a-php-developer/it/">primo articolo su Laravel Rust</a>, alcuni lettori mi hanno scritto domande e commenti. Muhamed Mahmoud <a href="https://www.linkedin.com/feed/update/urn:li:activity:7534879405450653696/?dashCommentUrn=urn%3Ali%3Afsd_comment%3A%287534881485288308736%2Curn%3Ali%3Aactivity%3A7534879405450653696%29" rel="noopener noreferrer" target="_blank">ha chiesto su LinkedIn</a> quanto il routing sia simile a quello di PHP. Gli ho risposto in una riga e gli ho promesso una risposta più lunga. Un’altra risposta riguardava il modo di mantenere Laravel semplice in Rust: Matheus Pratta <a href="https://x.com/matt_pratta/status/2129065909893435854" rel="noopener noreferrer" target="_blank">ha scritto su X</a> che la risposta a quel dubbio “will end up being basically ‘just use AI instead of coding it manually’, which is kinda sad” (finirà per essere più o meno “usa l’AI invece di scrivere il codice a mano”, il che è un po’ triste, traduzione mia). Questo articolo è il mio tentativo di rispondere a entrambi.</p>
+<p>Il routing è la parte facile. In PHP si scrive <code>Route::get('/users/{id}', [UserController::class, 'show'])</code>. In Laravel Rust si scrive <code>route.get("/users/{id}", users::show)</code>. Le due righe sono quasi uguali. La differenza è nell’handler. Con <code>Params(id): Params&#x3C;u64></code> dici che l’id è un numero. La <a href="https://laravel.com/rust/docs/routing" rel="noopener noreferrer" target="_blank">documentazione del routing</a> spiega che una richiesta a <code>/users/taylor</code> riceve allora un 404 prima che l’handler venga eseguito. Rust ti chiede di dire cose che PHP ti lascia sottintendere.</p>
+<p>Ho iniziato con Laravel Rust questa settimana, quando è uscito. Uno sviluppatore PHP legge la sintassi dopo un giorno o due. La sorpresa è stata il compilatore, perché continua a fare domande che PHP non ha mai fatto. PHP risponde al posto tuo senza dirtelo. Rust vuole la risposta nel codice, e non compila finché non la dai. Ecco le cinque, in breve:</p>
+<table>
+<thead>
+<tr>
+<th>La domanda</th>
+<th>In PHP</th>
+<th>In Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chi possiede questo valore?</td>
+<td>Gli oggetti sono riferimenti, e il motore li libera quando nessuno li usa più</td>
+<td>Un solo proprietario. Passare un valore lo sposta, e <code>&#x26;</code> lo presta</td>
+</tr>
+<tr>
+<td>Chi può modificarlo?</td>
+<td>Chiunque abbia l’oggetto, a meno che le proprietà siano <code>readonly</code></td>
+<td>Molti lettori, oppure un solo scrittore, mai entrambi</td>
+</tr>
+<tr>
+<td>Può mancare?</td>
+<td><code>null</code> è permesso a meno che un tipo lo vieti, e PHP lo controlla solo a runtime</td>
+<td>Un’assenza possibile è un <code>Option</code>, e devi gestirla</td>
+</tr>
+<tr>
+<td>Cosa può fallire?</td>
+<td>Qualsiasi riga può lanciare un’eccezione, e la firma non dice nulla che il motore controlli</td>
+<td>Un <code>Result</code> nella firma, e <code>?</code> passa l’errore a chi chiama</td>
+</tr>
+<tr>
+<td>Chi altro lo sta guardando?</td>
+<td>Ogni richiesta parte pulita (nel PHP-FPM classico)</td>
+<td>Un server di lunga durata, quindi i servizi possono essere condivisi tra le richieste</td>
+</tr>
+</tbody>
+</table>
+<p>Per ogni domanda qui sotto ho scritto un piccolo pezzo di codice Laravel Rust che non compila, quindi gli errori sono reali. Ho compilato tutto con Laravel Rust 0.2.0, in una copia dell’app starter.</p>
+<h2 id="chi-possiede-questo-valore">Chi possiede questo valore?</h2>
+<p>In PHP puoi passare <code>$user</code> a dieci funzioni e tenerlo in tre posti. Il motore conta i riferimenti e libera la memoria più tardi. In Rust un valore ha un solo proprietario, e passarlo a una funzione per valore lo sposta:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">fn</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> send_welcome</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(user</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> User</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) {</span></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">    println!</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"Welcome {}"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, user</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">name);</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">async</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> fn</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> handler</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">() </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> laravel</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Result</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">&#x3C;()> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    let</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> user </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> User</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">find_or_fail</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">1</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.await?</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">;</span></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">    send_welcome</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(user);</span></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">    println!</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"{}"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, user</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">email);</span></span>
+<span class="line"><span style="--shiki-light:#953800;--shiki-dark:#FFA657">    Ok</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(())</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>error[E0382]: borrow of moved value: `user`</span></span>
+<span class="line"><span>  |</span></span>
+<span class="line"><span>  |     send_welcome(user);</span></span>
+<span class="line"><span>  |                  ---- value moved here</span></span>
+<span class="line"><span>  |     println!("{}", user.email);</span></span>
+<span class="line"><span>  |                    ^^^^^^^^^^ value borrowed here after move</span></span></code></pre>
+<p>In PHP questo va bene. In Rust la funzione <code>send_welcome</code> ha preso l’utente, e potrebbe averlo consumato. La soluzione è cambiare la funzione perché accetti <code>&#x26;User</code> e chiamarla con <code>send_welcome(&#x26;user)</code>. La <code>&#x26;</code> significa “guardalo, non prenderlo”. È una buona domanda per una code review: questa funzione ha bisogno di possedere il valore, o solo di guardarlo?</p>
+<h2 id="chi-può-modificarlo">Chi può modificarlo?</h2>
+<p>In PHP due parti del codice possono tenere lo stesso oggetto ed entrambe possono modificarlo. Rust permette molti lettori oppure un solo scrittore, ma mai entrambi nello stesso momento:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">let</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> mut</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> user </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> User</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">find_or_fail</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">1</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.await?</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">;</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">let</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> reader </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> &#x26;</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">user;</span></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">rename</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">&#x26;mut</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> user);</span></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">println!</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"{}"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, reader</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">name);</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>error[E0502]: cannot borrow `user` as mutable because it is</span></span>
+<span class="line"><span>also borrowed as immutable</span></span>
+<span class="line"><span>  |     let reader = &#x26;user;</span></span>
+<span class="line"><span>  |                  ----- immutable borrow occurs here</span></span>
+<span class="line"><span>  |     rename(&#x26;mut user);</span></span>
+<span class="line"><span>  |            ^^^^^^^^^ mutable borrow occurs here</span></span>
+<span class="line"><span>  |     println!("{}", reader.name);</span></span>
+<span class="line"><span>  |                    ----------- immutable borrow later used here</span></span></code></pre>
+<p>Il lettore si aspetta che il nome resti uguale fino all’ultima riga, e <code>rename</code> lo cambia a metà. In PHP il lettore stamperebbe il nuovo nome, e troveresti il bug più tardi. Questo è il borrow checker, quello dei meme. Io lo vedo come un collega severo che legge il tuo codice per primo.</p>
+<h2 id="può-mancare">Può mancare?</h2>
+<p>PHP ha <code>null</code>, ed è permesso a meno che un tipo lo vieti. PHP lo controlla solo a runtime. Rust non ha null. Un valore che può mancare è un <code>Option</code>, e non puoi usarlo come se ci fosse. In Laravel Rust la query <code>User::find(1)</code> restituisce un <code>Option&#x3C;User></code>, quindi questo codice non compila:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">let</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> user </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> User</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">find</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">1</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.await?</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">;</span></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">println!</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"{}"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, user</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">name);</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>error[E0609]: no field `name` on type `Option&#x3C;User>`</span></span>
+<span class="line"><span>  |</span></span>
+<span class="line"><span>  |     println!("{}", user.name);</span></span>
+<span class="line"><span>  |                         ^^^^ unknown field</span></span>
+<span class="line"><span>  |</span></span>
+<span class="line"><span>help: one of the expressions' fields has a field of the same name</span></span>
+<span class="line"><span>  |     println!("{}", user.unwrap().name);</span></span></code></pre>
+<p>È la differenza di Eloquent tra <code>find</code> e <code>findOrFail</code>, e Rust non ti lascia dimenticarla. Usi <code>find_or_fail</code>, oppure fai un <code>match</code> sull’<code>Option</code> e scrivi cosa succede quando l’utente non c’è. Il suggerimento <code>.unwrap()</code> significa “vai in crash se manca”, quindi lo tratto come un avvertimento.</p>
+<h2 id="cosa-può-fallire">Cosa può fallire?</h2>
+<p>In PHP qualsiasi riga può lanciare un’eccezione, e la firma della funzione non te lo dice. In Rust una funzione che può fallire restituisce un <code>Result</code>, e l’operatore <code>?</code> passa l’errore a chi la chiama. <code>find_or_fail</code> restituisce <code>Result&#x3C;User></code>, quindi un handler che usa <code>?</code> deve restituire a sua volta un <code>Result</code>:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">async</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> fn</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> handler</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">() </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> String</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    let</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> user </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> User</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">find_or_fail</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">1</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.await?</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    user</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">name</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>error[E0277]: the `?` operator can only be used in an async function</span></span>
+<span class="line"><span>that returns `Result` or `Option`</span></span></code></pre>
+<p>È il meno drammatico dei cinque errori. L’idea che c’è dietro cambia più di tutte il modo di leggere il codice. In Rust il tipo restituito è una mappa di cosa può andare storto, e lo vedi senza aprire la funzione. Per chi fa la review, questo mostra dov’è il rischio prima della prima riga di logica.</p>
+<h2 id="chi-altro-lo-sta-guardando">Chi altro lo sta guardando?</h2>
+<p><a href="https://phpc.social/@davidbalbino/117733396212825641" rel="noopener noreferrer" target="_blank">David Balbino mi ha chiesto su Mastodon</a> se Laravel Rust gestisce servizi con scope per richiesta. Il PHP classico parte pulito a ogni richiesta, ha scritto, mentre un server Rust con Tokio resta attivo e condivide lo stato tra le richieste. Gli ho detto che non l’avevo provato. Ora l’ho fatto.</p>
+<p>Laravel Rust ha due modi per registrare un servizio. Un <code>singleton</code> viene creato una volta e condiviso da tutte le richieste. Un <code>bind</code> viene creato di nuovo ogni volta che qualcosa lo richiede. Ne ho registrato uno per tipo e ho chiamato una route tre volte. Il contatore del singleton è andato da 1 a 2 a 3, quindi tutte le richieste lo condividevano. Il servizio <code>bind</code> ha avuto un nuovo id a ogni chiamata, e due iniezioni nella stessa richiesta hanno avuto due id diversi. Quindi <code>bind</code> non significa “uno per richiesta”. Non ho trovato un servizio con scope per richiesta come <code>scoped</code> in Laravel PHP, né nella <a href="https://laravel.com/rust/docs/container" rel="noopener noreferrer" target="_blank">documentazione del container</a> della 0.2.0 né nel codice sorgente.</p>
+<p>La documentazione dà un’altra risposta: un singleton contiene solo ciò che tutte le richieste condividono, e l’utente corrente, per esempio, viene passato ai suoi metodi come argomento. C’è anche un contesto della richiesta che una factory <code>bind</code> può leggere. Non ho provato il contesto con richieste concorrenti, quindi non posso dire di più.</p>
+<p>Lo stato condiviso richiede anche dei lock, e anche qui il compilatore aiuta. Se un handler tiene un lock <code>Mutex</code> standard attraverso un <code>.await</code>, il codice non compila. Dopo l’<code>.await</code> la richiesta può continuare su un altro thread, e il guard del lock non può passare da un thread all’altro.</p>
+<p>Nel PHP classico questo bug non può esistere, perché tra le richieste non si condivide nulla. Octane cambia le cose. “Avvia l’applicazione una volta e la tiene in memoria” (<a href="https://laravel.com/php/docs/octane" rel="noopener noreferrer" target="_blank">boots your application once, keeps it in memory</a>, traduzione mia), e la sua documentazione ha una <a href="https://laravel.com/php/docs/octane#managing-memory-leaks" rel="noopener noreferrer" target="_blank">sezione sui memory leak</a> causati da stato che vive tra le richieste. Quindi, se usi Octane, conosci già questa domanda.</p>
+<h2 id="cosa-cambia-per-chi-legge-il-codice">Cosa cambia per chi legge il codice</h2>
+<p><a href="https://x.com/jondot/status/2129090927469969887" rel="noopener noreferrer" target="_blank">jondot mi ha risposto su X</a> che l’intera premessa è che si usa l’AI per scrivere il codice. Ha scritto che nessuno porterà codebase complete e poi le manterrà a mano, e che non si “scrive semplicemente in Rust”, perché “è un cambio di paradigma nel modo di pensare alla scrittura del codice” (traduzione mia). Sono d’accordo che sia un cambio di paradigma. Penso che le cinque domande siano una buona parte di quel cambiamento, e nessuna riguarda la sintassi.</p>
+<p>Un’AI può scrivere le risposte nel codice, e può scriverle bene. Ma quando il compilatore dice di no, qualcuno deve capire perché. Quando il codice compila, qualcuno deve decidere se le risposte sono quelle giuste. Io devo ancora leggere ogni riga e approvarla.</p>
+<p>Se sei arrivato a Rust da PHP, mi piacerebbe sapere quale delle cinque ti ha sorpreso di più.</p>  </div> <!--
+            Tags, author bio, newsletter box, discussion link, and pager are
+            post metadata, not article body content. Readability
+            (Safari Reader, Firefox Reader View, and this site's own
+            reading-mode toggle) unconditionally strips every <aside>
+            element from whatever content it selects
+            (Readability.js's _grabArticle calls this._clean(articleContent,
+            "aside")), regardless of nesting depth or how that content
+            scores — unlike styling via class name, which only *penalises* a
+            node's score and doesn't guarantee removal. This used to be a
+            <div>, which Readability kept on shorter posts where the real
+            article text didn't outweigh this block's own paragraph density.
+            See docs/plans/reader-mode-boundary-leaks.md.
+        --> <aside class="endnote mt-12 pt-6 border-t-[3px] border-double border-rule ledger-measure"> <div class="post-tags flex flex-wrap gap-2 mb-7 font-mono text-xs"> <a href="/tag/laravel/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#Laravel </a><a href="/tag/php/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#PHP </a><a href="/tag/rust/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#Rust </a><a href="/tag/ai/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#AI </a> </div> <div class="post-author flex items-center gap-3 mb-7"> <img src="/photo.jpg" alt="" class="w-11 h-11 rounded-full"> <div> <p class="font-sans font-semibold text-sm text-ink dark:text-white">Alberto Arena</p> <p class="text-sm text-muted">Senior Software Engineer</p> </div> </div> <div class="post-newsletter border border-rule px-5 py-5 mb-6" data-astro-transition-persist="newsletter-signup" data-astro-transition-scope="astro-x7c3hxqt-1"> <h2 class="text-base font-semibold text-ink dark:text-white mb-1">Liked this? Get the next one.</h2> <p class="text-sm text-ink-2 leading-relaxed mb-4">
+Practical notes on Laravel tooling and AI-assisted development, about once a month.
+                Join the list and I'll send you my
+<a href="/cheatsheets/spatie-event-sourcing/" class="text-accent underline">Spatie Event Sourcing cheat sheet</a>
+to start.
+</p> <form class="newsletter-form relative" data-account="2474575" data-form="191438151619708478" novalidate> <div class="flex flex-col min-[480px]:flex-row gap-3"> <label for="newsletter-email" class="sr-only">Email</label> <input id="newsletter-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-protonpass-ignore="true" class="flex-1 min-w-0 max-w-sm border border-rule bg-paper px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"> <!--
+      Honeypot: off-screen, not display:none (some bots skip hidden
+      fields but still fill in anything with a plausible name), inert to
+      a real visitor via aria-hidden + tabindex=-1 + autocomplete=off.
+    --> <div class="absolute w-px h-px -left-[9999px] overflow-hidden" aria-hidden="true"> <label for="newsletter-company">Leave this field empty</label> <input id="newsletter-company" type="text" name="company" tabindex="-1" autocomplete="off"> </div> <!--
+      bg-accent's dark-mode value (#5eb3ff, tuned for readable body text
+      and links) gives white button text only 2.24:1, failing AA — same
+      bug and same fix as CookieConsent's "Accept analytics" button
+      (commit cec304ac). --color-dark/--color-white-cloud aren't redefined
+      per theme, so this pairing stays a safe ~14:1 in both themes without
+      a dark: variant that could reintroduce the same bug.
+    --> <button type="submit" class="border border-dark bg-dark text-white-cloud font-mono text-sm uppercase tracking-wide px-5 py-2 whitespace-nowrap hover:bg-dark/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+Subscribe
+</button> </div> <p class="newsletter-status mt-2 font-mono text-xs min-h-[1em]" role="status" aria-live="polite"></p> <p class="mt-2 font-mono text-xs text-muted">
+Unsubscribe anytime. See the <a href="/pages/privacy-policy/" class="text-accent underline">privacy policy</a>.
+</p> </form> <script>
+  function mlSubscribeUrl(account, form) {
+    return 'https://assets.mailerlite.com/jsonp/' + encodeURIComponent(account) + '/forms/' + encodeURIComponent(form) + '/subscribe';
+  }
+
+  function setStatus(statusEl, text, kind) {
+    statusEl.textContent = text;
+    statusEl.classList.remove('text-muted', 'text-ok', 'text-red-700', 'dark:text-red-400');
+    if (kind === 'success') {
+      statusEl.classList.add('text-ok');
+    } else if (kind === 'error') {
+      statusEl.classList.add('text-red-700', 'dark:text-red-400');
+    } else {
+      statusEl.classList.add('text-muted');
+    }
+  }
+
+  async function handleNewsletterSubmit(event) {
+    event.preventDefault();
+    var form = event.currentTarget;
+    var emailInput = form.querySelector('input[name="email"]');
+    var honeypot = form.querySelector('input[name="company"]');
+    var button = form.querySelector('button[type="submit"]');
+    var status = form.querySelector('.newsletter-status');
+
+    // Bot filled the honeypot: drop silently, no error shown (don't tip it off).
+    if (honeypot.value) return;
+
+    var email = emailInput.value.trim();
+    if (!email) return;
+
+    button.disabled = true;
+    setStatus(status, 'Subscribing…', 'pending');
+
+    var body = new URLSearchParams();
+    body.set('fields[email]', email);
+    body.set('ml-submit', '1');
+    body.set('anticsrf', 'true');
+
+    try {
+      var res = await fetch(mlSubscribeUrl(form.dataset.account, form.dataset.form), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      });
+      var data = await res.json();
+      if (data && data.success) {
+        form.reset();
+        setStatus(status, "Thanks — you're on the list.", 'success');
+      } else {
+        var fieldErrors = data && data.errors && data.errors.fields;
+        var message = (fieldErrors && fieldErrors.email && fieldErrors.email[0]) || 'Something went wrong. Try again.';
+        setStatus(status, message, 'error');
+      }
+    } catch (err) {
+      setStatus(status, 'Network error — try again.', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function initNewsletterForms() {
+    var forms = document.querySelectorAll('.newsletter-form:not([data-ml-bound])');
+    forms.forEach(function (form) {
+      form.dataset.mlBound = '1';
+      form.addEventListener('submit', handleNewsletterSubmit);
+    });
+  }
+
+  // Same reasoning as the rest of this site's inline scripts: Astro's View
+  // Transitions swap doesn't re-execute a byte-identical inline script, so
+  // a form introduced by a client-side navigation needs an explicit
+  // astro:after-swap re-scan. Unlike the previous MailerLite embed, there's
+  // no external script load to race here — this form is interactive the
+  // instant its markup is in the DOM.
+  initNewsletterForms();
+  document.addEventListener('astro:after-swap', initNewsletterForms);
+</script> </div> <div class="discuss border-t border-rule-soft pt-4 mb-7 font-mono text-sm text-muted leading-relaxed"> Hai trovato un errore, o non sei d’accordo?  <a href="https://github.com/albertoarena/albertoarena.it/discussions" target="_blank" rel="noopener noreferrer" class="text-accent underline"> Apri una discussione su GitHub </a>  o  <a href="mailto:hello@albertoarena.it" class="text-accent underline"> inviami un’email </a>.
+</div> </aside> <!--
+            Left outside the <aside> above, and left off reading mode's
+            hide list in global.css: prev/next navigation stays useful even
+            in a focused read, unlike the bio/newsletter/discuss chrome.
+            It doesn't need <aside> treatment to stay out of Readability's
+            output either — "pager" already matches Readability's own
+            unlikelyCandidates regex (pagination|pager), so it's excluded
+            on its own.
+        -->  </article> </main> <footer class="site-footer border-t-[3px] border-double border-rule mt-20 py-8"> <div class="px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted"> <span>© 2026 Alberto Arena</span> <div class="flex flex-wrap items-center justify-center gap-4"> <a href="https://github.com/albertoarena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">GitHub</a> <span aria-hidden="true">·</span> <a href="https://x.com/alberto_arena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">X</a> <span aria-hidden="true">·</span> <a href="https://www.linkedin.com/in/alberto-arena-ba44a624/" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">LinkedIn</a> <span aria-hidden="true">·</span> <a href="/rss.xml" class="hover:text-accent transition-colors">RSS</a> <span aria-hidden="true">·</span> <a href="https://www.youtube.com/@AlbertoArenaDev" class="hover:text-accent transition-colors">YouTube</a> <span aria-hidden="true">·</span> <a href="/pages/privacy-policy/" class="hover:text-accent transition-colors">Privacy Policy</a> <span aria-hidden="true">·</span> <a href="/pages/credits/" class="hover:text-accent transition-colors">Credits</a> </div> </div> </footer> </div> <aside class="hidden min-[1180px]:flex flex-col gap-8 border-l border-rule px-5 py-9 sticky top-0 self-start h-screen overflow-y-auto"> <div> <h3 class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted mb-2.5"> In questa pagina </h3> <ul id="toc" class="font-mono text-xs leading-[1.55]"> <li> <a href="#chi-possiede-questo-valore" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="chi-possiede-questo-valore">Chi possiede questo valore?</a> </li><li> <a href="#chi-può-modificarlo" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="chi-può-modificarlo">Chi può modificarlo?</a> </li><li> <a href="#può-mancare" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="può-mancare">Può mancare?</a> </li><li> <a href="#cosa-può-fallire" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="cosa-può-fallire">Cosa può fallire?</a> </li><li> <a href="#chi-altro-lo-sta-guardando" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="chi-altro-lo-sta-guardando">Chi altro lo sta guardando?</a> </li><li> <a href="#cosa-cambia-per-chi-legge-il-codice" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="cosa-cambia-per-chi-legge-il-codice">Cosa cambia per chi legge il codice</a> </li> </ul> </div> <div class="border-t-[3px] border-double border-rule pt-6"> <h3 class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted mb-2.5"> <a href="/series/laravel-beyond-php/" class="hover:text-accent">Laravel beyond PHP series</a> </h3> <ul class="font-mono text-xs leading-[1.7]"> <li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">1</span> <a href="/posts/what-laravel-rust-means-for-a-php-developer/it/" class="text-ink-2 hover:text-accent">Cosa significa Laravel Rust per uno sviluppatore PHP</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">2</span> <span class="text-accent font-semibold">Cinque domande che Rust ti fa e PHP non ti ha mai fatto</span> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">3</span> <a href="/posts/the-rust-i-thought-i-understood/it/" class="text-ink-2 hover:text-accent">Il Rust che pensavo di aver capito</a> </li> </ul> </div> </aside> </div> <button id="reading-mode-toggle" type="button" aria-pressed="false" class="fixed right-4 z-50 border border-rule bg-paper px-4 py-2 font-mono text-sm text-accent shadow-lg transition-colors hover:border-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 motion-reduce:transition-none" style="bottom: calc(1rem + env(safe-area-inset-bottom));">
+Reading mode
+</button> <script type="module">const i="reading-mode";function n(){const t=document.documentElement.toggleAttribute("data-reading");localStorage.setItem(i,t?"1":"0"),o()}function o(){const e=document.getElementById("reading-mode-toggle");if(!e)return;const t=document.documentElement.hasAttribute("data-reading");e.setAttribute("aria-pressed",String(t)),e.textContent=t?"Exit reading mode":"Reading mode"}function d(){const e=document.getElementById("reading-mode-toggle");e&&(e.removeEventListener("click",n),e.addEventListener("click",n),o())}d();document.addEventListener("astro:after-swap",d);</script> <div id="cookie-consent" class="fixed bottom-0 left-0 right-0 z-50 p-4 bg-paper border-t border-rule shadow-lg" role="dialog" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description"> <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"> <div class="text-sm text-ink dark:text-white"> <p id="cookie-consent-title" class="font-semibold mb-1">We use cookies</p> <p id="cookie-consent-description" class="text-ink-2">
+We use analytics cookies to understand how you use this site and improve your experience.
+        No advertising or profiling cookies are used.
+<a href="/pages/privacy-policy/" class="underline hover:text-accent transition-colors ml-1">Privacy Policy</a> </p> </div> <div class="flex gap-3 flex-shrink-0"> <button id="decline-cookies" class="px-4 py-2 text-sm text-muted hover:text-ink dark:hover:text-white transition-colors" aria-label="Decline analytics cookies">
+Decline
+</button> <!--
+        bg-accent's dark-mode value (#5eb3ff, tuned for readable body text
+        and links) gives white text only 2.24:1 here, failing AA
+        (tests/accessibility.test.ts, caught 2026-10-06). --color-dark and
+        --color-white-cloud are deliberately NOT redefined per theme (same
+        reasoning as --color-code-label in global.css), so this pairing
+        stays a safe ~14:1 in both themes instead of needing a dark:
+        variant that could reintroduce the same bug.
+      --> <button id="accept-cookies" class="px-4 py-2 text-sm bg-dark text-white-cloud hover:bg-dark/90 transition-colors" aria-label="Accept analytics cookies">
+Accept analytics
+</button> </div> </div> </div> <script>
+  // The GTM script tag itself is not created until __loadGTM runs (defined
+  // in BaseLayout.astro's head script), so accepting here is the first
+  // moment anything is fetched from Google.
+  function initCookieConsent() {
+    const consent = localStorage.getItem('cookieConsent');
+    const banner = document.getElementById('cookie-consent');
+
+    // A tag already loaded cannot be unloaded, so withdrawal reloads the
+    // page: consent goes back to unset, __loadGTM is not called on the next
+    // load, and the banner returns. Registered before the branch below,
+    // because the only people who need it are the ones who have already
+    // answered.
+    document.querySelector('[data-consent-reset]')?.addEventListener('click', () => {
+      window.gtag?.('consent', 'update', { analytics_storage: 'denied' });
+      localStorage.removeItem('cookieConsent');
+      location.reload();
+    });
+
+    if (consent) {
+      banner?.remove();
+      return;
+    }
+
+    document.getElementById('accept-cookies')?.addEventListener('click', () => {
+      localStorage.setItem('cookieConsent', 'accepted');
+      window.__loadGTM?.();
+      banner?.remove();
+    });
+
+    document.getElementById('decline-cookies')?.addEventListener('click', () => {
+      localStorage.setItem('cookieConsent', 'declined');
+      banner?.remove();
+    });
+  }
+
+  initCookieConsent();
+  document.addEventListener('astro:after-swap', initCookieConsent);
+</script>  </body></html> <script type="module">let a;function d(){a&&(window.removeEventListener("scroll",a),a=void 0);const t=Array.from(document.querySelectorAll("#toc a[data-target]")),r=t.map(e=>document.getElementById(e.dataset.target)).filter(e=>!!e);if(!r.length)return;const c=()=>window.innerHeight*.2;function l(){const e=c();let n=r[0].id;for(const o of r)if(o.getBoundingClientRect().top<=e)n=o.id;else break;t.forEach(o=>{o.classList.toggle("toc-active",o.dataset.target===n)})}let i=!1;a=()=>{i||(i=!0,requestAnimationFrame(()=>{i=!1,l()}))},window.addEventListener("scroll",a,{passive:!0}),l()}d();document.addEventListener("astro:after-swap",d);let s;function u(){s&&(document.removeEventListener("keydown",s),s=void 0);let t=document.getElementById("lightbox-overlay"),r=null;function c(){t.classList.remove("is-open"),document.body.classList.remove("lightbox-locked"),r?.focus()}t||(t=document.createElement("div"),t.id="lightbox-overlay",t.setAttribute("role","dialog"),t.setAttribute("aria-modal","true"),t.setAttribute("aria-label","Enlarged image"),t.innerHTML='<button type="button" class="lightbox-close" aria-label="Close">&times;</button><img alt="" />',document.body.appendChild(t),t.addEventListener("click",e=>{const n=e.target;(n===t||n.closest(".lightbox-close"))&&c()}));const l=t.querySelector("img"),i=t.querySelector(".lightbox-close");s=e=>{e.key==="Escape"&&t.classList.contains("is-open")&&c()},document.addEventListener("keydown",s),document.querySelectorAll(".prose img").forEach(e=>{if(e.dataset.lightboxBound)return;e.dataset.lightboxBound="true",e.tabIndex=0,e.setAttribute("role","button"),e.setAttribute("aria-label",`Enlarge image: ${e.alt||"screenshot"}`);function n(){l&&(l.src=e.currentSrc||e.src,l.alt=e.alt,r=e,t.classList.add("is-open"),document.body.classList.add("lightbox-locked"),i?.focus())}e.addEventListener("click",n),e.addEventListener("keydown",o=>{(o.key==="Enter"||o.key===" ")&&(o.preventDefault(),n())})})}u();document.addEventListener("astro:after-swap",u);</script>
