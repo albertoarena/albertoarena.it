@@ -12,6 +12,16 @@ the rule file with the detail; this is the flat list to actually check off.
       `series` frontmatter block and the `src/data/trussSeries.ts` entry
       are two separate places that both need the new post, and the nav
       won't render right if only one is done.
+- [ ] **Series social card, if the post joins or leaves a series, or its
+      title or the series entry changes.** Each series page's `og:image` is a
+      generated card (`public/images/series/<slug>.jpg`) listing the
+      series' published English posts. Run `npm run series-cards:generate`
+      and commit the changed JPGs plus `manifest.json`, then look at the
+      card for the affected series (a long title can wrap or push the list
+      into the footer mark). `tests/series-card.test.ts` fails when a card
+      is stale, but it can't judge how a new title reads. Not wired into CI
+      or the build, so nothing regenerates it for you. A new series needs a
+      `src/data/series.ts` entry first, or it has no title for the card.
 - [ ] **`llms.txt` entry.** See `adding-posts.md` — one line under
       `## Posts`, newest first, reusing the `description` frontmatter
       verbatim. Only once the post is no longer `draft: true`.
