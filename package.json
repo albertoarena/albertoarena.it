@@ -26,6 +26,7 @@
     "test": "npm run test:consent && npm run test:eligibility && npm run test:seo-indexing && npm run test:geo-aeo && npm run test:accessibility && npm run test:accessibility-components && npm run test:cheatsheet-pdf && npm run test:profile-readme && npm run test:image-budget && npm run test:units && npm run test:newsletter && npm run test:site-links",
     "pdf:cheatsheet": "node scripts/generate-cheatsheet-pdf.mjs",
     "covers:generate": "node scripts/generate-covers.mjs",
+    "series-cards:generate": "node scripts/generate-series-cards.mjs",
     "thumbs:generate": "node scripts/generate-thumbs.mjs",
     "projects:fetch-stats": "node scripts/fetch-project-stats.mjs",
     "thumbs:products": "node scripts/generate-product-thumbs.mjs"
@@ -44,6 +45,7 @@
   },
   "devDependencies": {
     "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/source-serif-4": "^5.3.2",
     "@mozilla/readability": "^0.6.0",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/typography": "^0.5.20",
