@@ -22,7 +22,8 @@
   "laravel-beyond-php": [
     "What Laravel Rust means for a PHP developer",
     "Five questions Rust asks that PHP never did",
-    "The Rust I thought I understood"
+    "The Rust I thought I understood",
+    "Laravel in PHP, Go and Rust: seven differences a PHP developer will notice"
   ],
   "event-sourcing": [
     "Create a domain using Spatie event sourcing",
