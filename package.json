@@ -19,7 +19,7 @@
     "test:accessibility-components": "vitest run tests/components",
     "test:cheatsheet-pdf": "vitest run tests/cheatsheet-pdf.test.ts",
     "test:profile-readme": "vitest run tests/update-profile-readme.test.ts",
-    "test:units": "vitest run tests/top-tags.test.ts tests/code-label-contrast.test.js",
+    "test:units": "vitest run tests/top-tags.test.ts tests/code-label-contrast.test.js tests/languages.test.ts",
     "test:image-budget": "vitest run tests/image-budget.test.ts tests/thumbs.test.ts",
     "test:site-links": "astro build && vitest run tests/site-links.test.ts",
     "test:newsletter": "astro build && vitest run tests/newsletter-signup.test.ts",

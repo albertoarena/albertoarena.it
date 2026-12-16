@@ -12,6 +12,7 @@ import NewsletterSignup from "../components/NewsletterSignup.astro";
 import ReadingModeToggle from "../components/ReadingModeToggle.astro";
 import { getPostSlug } from "../utils/helpers";
 import { getSeriesEntry } from "../data/series";
+import { getLanguage, ordinal, type SupportedLang } from "../utils/languages";
 import readingTime from "reading-time";
 import { Picture } from "astro:assets";
 
@@ -32,7 +33,7 @@ interface Heading {
 interface Props {
     post: CollectionEntry<"posts">;
     slug: string;
-    lang?: 'en' | 'it';
+    lang?: SupportedLang;
     englishUrl?: string;
     italianUrl?: string;
     headings?: Heading[];
@@ -40,7 +41,7 @@ interface Props {
 
 const { post, slug, lang = 'en', englishUrl, italianUrl, headings = [] } = Astro.props;
 
-const locale = lang === 'it' ? 'it-IT' : 'en-US';
+const { locale, ui } = getLanguage(lang);
 const formattedDate = post.data.date.toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
@@ -138,16 +139,6 @@ if (lang === 'en') {
     if (!nextPost && chronoIdx < enPosts.length - 1) nextPost = enPosts[chronoIdx + 1];
 }
 
-function ordinal(n: number, lang: 'en' | 'it'): string {
-    if (lang === 'it') return `${n}°`;
-    const j = n % 10;
-    const k = n % 100;
-    if (j === 1 && k !== 11) return `${n}st`;
-    if (j === 2 && k !== 12) return `${n}nd`;
-    if (j === 3 && k !== 13) return `${n}rd`;
-    return `${n}th`;
-}
-
 const discussionRepo = post.data.discussion ?? siteConfig.discussionRepo;
 const discussionUrl = `https://github.com/${discussionRepo}/discussions`;
 
@@ -215,7 +206,7 @@ const blogPostingSchema = {
                     <PostLangSwitch lang={lang} englishUrl={postEnglishUrl} italianUrl={postItalianUrl} />
                 )}
                 {seriesMeta && (
-                    <span>{ordinal(seriesMeta.position, lang)} {lang === 'it' ? 'in' : 'in the'} {seriesMeta.label}</span>
+                    <span>{ordinal(seriesMeta.position, lang)} {ui.inSeries} {seriesMeta.label}</span>
                 )}
                 {post.data.sourcesVerified && <span class="stamp ml-auto">&#10003; Sources checked</span>}
             </div>
@@ -255,7 +246,7 @@ const blogPostingSchema = {
         {toc.length > 0 && (
             <details class="toc-mobile min-[1180px]:hidden mb-8 border border-rule px-4 py-3 not-prose">
                 <summary class="font-mono text-xs uppercase tracking-[0.1em] text-muted cursor-pointer">
-                    {lang === 'it' ? 'In questa pagina' : 'On this page'}
+                    {ui.onThisPage}
                 </summary>
                 <ul class="toc-list mt-3 font-mono text-sm leading-relaxed">
                     {toc.map((h) => (
@@ -285,7 +276,7 @@ const blogPostingSchema = {
                     ))}
                 </ul>
                 <a href={`/series/${seriesMeta.slug}/`} class="block mt-3 pt-3 border-t border-rule-soft font-mono text-sm text-accent hover:underline">
-                    {lang === 'it' ? 'Vedi la serie' : 'View series'} &rarr;
+                    {ui.viewSeries} &rarr;
                 </a>
             </details>
         )}
@@ -351,13 +342,13 @@ const blogPostingSchema = {
         </div>
 
         <div class="discuss border-t border-rule-soft pt-4 mb-7 font-mono text-sm text-muted leading-relaxed">
-            {lang === 'it' ? 'Hai trovato un errore, o non sei d’accordo?' : 'Found a mistake, or disagree?'}{' '}
+            {ui.foundMistake}{' '}
             <a href={discussionUrl} target="_blank" rel="noopener noreferrer" class="text-accent underline">
-                {lang === 'it' ? 'Apri una discussione su GitHub' : 'Open a discussion on GitHub'}
+                {ui.openDiscussion}
             </a>{' '}
-            {lang === 'it' ? 'o ' : 'or '}
+            {ui.or}
             <a href="mailto:hello@albertoarena.it" class="text-accent underline">
-                {lang === 'it' ? 'inviami un’email' : 'send me an email'}
+                {ui.sendEmail}
             </a>.
         </div>
         </aside>
@@ -413,7 +404,7 @@ const blogPostingSchema = {
         {toc.length > 0 && (
             <div>
                 <h3 class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted mb-2.5">
-                    {lang === 'it' ? 'In questa pagina' : 'On this page'}
+                    {ui.onThisPage}
                 </h3>
                 <ul id="toc" class="font-mono text-xs leading-[1.55]">
                     {toc.map((h) => (
