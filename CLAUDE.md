@@ -6,7 +6,18 @@
 npm run dev       # Development server
 npm run build     # Production build
 npm run preview   # Preview production build
+npm test          # Full test suite, the same command CI runs
 ```
+
+### Run the full suite before every push
+
+CI runs `npm run test`, and a failure there blocks the PR. Run `npm test`
+locally (after `npm run build`, some suites read `dist/`) before every
+`git push`, including for a post-only change. A targeted test file is not
+enough: a new post is covered by suites that only run in the full pass
+(e.g. reader eligibility checks the post's last paragraph against the
+rendered text, so a raw HTML link in it fails). Caught on the tests-first
+post (2026-12-16): pushed after the build and a few suites, and CI went red.
 
 ## Architecture
 
