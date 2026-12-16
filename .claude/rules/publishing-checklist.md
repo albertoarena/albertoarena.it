@@ -71,5 +71,11 @@ the rule file with the detail; this is the flat list to actually check off.
       keep winning the homepage "Latest" slot over the new one — grep
       other posts' `date` frontmatter for the same day before picking a
       time.
+- [ ] **Full test suite passes locally.** `npm run build`, then `npm test`
+      (what CI runs), before the first push and after every fix. Suites such
+      as reader eligibility only fail on real post content, so a build or a
+      single test file does not prove the post is safe. Raw HTML in a post's
+      last paragraph (e.g. a `target="_blank"` link) fails reader
+      eligibility: keep it out of the closing paragraph.
 - [ ] **PR, not a direct push.** See `publishing-workflow.md` — branch,
       commit, push, open a PR, wait for explicit go-ahead before merging.
