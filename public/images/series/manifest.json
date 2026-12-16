@@ -17,7 +17,8 @@
     "The Effort Was the Filter",
     "The Sound of Silence: What Your AI Agent Does Not Tell You",
     "What I Learned From My First Claude Code Cloud Sessions",
-    "Passing tests do not make an AI-built app safe"
+    "Passing tests do not make an AI-built app safe",
+    "Why I still write Laravel tests first when AI writes the code"
   ],
   "laravel-beyond-php": [
     "What Laravel Rust means for a PHP developer",
