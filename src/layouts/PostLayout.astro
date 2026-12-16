@@ -12,7 +12,7 @@ import NewsletterSignup from "../components/NewsletterSignup.astro";
 import ReadingModeToggle from "../components/ReadingModeToggle.astro";
 import { getPostSlug } from "../utils/helpers";
 import { getSeriesEntry } from "../data/series";
-import { getLanguage, ordinal, type SupportedLang } from "../utils/languages";
+import { getLanguage, ordinal, type Alternate, type SupportedLang } from "../utils/languages";
 import readingTime from "reading-time";
 import { Picture } from "astro:assets";
 
@@ -34,12 +34,12 @@ interface Props {
     post: CollectionEntry<"posts">;
     slug: string;
     lang?: SupportedLang;
-    englishUrl?: string;
-    italianUrl?: string;
+    /** Every language this post exists in, English first. Empty when untranslated. */
+    alternates?: Alternate[];
     headings?: Heading[];
 }
 
-const { post, slug, lang = 'en', englishUrl, italianUrl, headings = [] } = Astro.props;
+const { post, slug, lang = 'en', alternates = [], headings = [] } = Astro.props;
 
 const { locale, ui } = getLanguage(lang);
 const formattedDate = post.data.date.toLocaleDateString(locale, {
@@ -50,14 +50,6 @@ const formattedDate = post.data.date.toLocaleDateString(locale, {
 
 const categorySlug = post.data.category?.toLowerCase().replace(/\s+/g, '-');
 const readTime = readingTime(post.body).text;
-
-const hreflangEn = englishUrl ? `${siteConfig.url}${englishUrl}` : undefined;
-const hreflangIt = italianUrl ? `${siteConfig.url}${italianUrl}` : undefined;
-
-// Always resolvable regardless of which route rendered this page, unlike the
-// hreflang props above (only set when Astro.props supplies them).
-const postEnglishUrl = `/posts/${slug}/`;
-const postItalianUrl = (englishUrl && italianUrl) || lang === 'it' ? `/posts/${slug}/it/` : undefined;
 
 const coverSrc = post.data.cover
     ? (post.data.cover.startsWith('http') ? post.data.cover : `/images/posts/${post.data.cover}`)
@@ -163,8 +155,7 @@ const blogPostingSchema = {
     imageAlt={post.data.coverAlt ?? post.data.title}
     article={true}
     lang={lang}
-    hreflangEn={hreflangEn}
-    hreflangIt={hreflangIt}
+    alternates={alternates}
 >
   <!--
     Shell B, three column (redesign-plan.md §5): rail | article | aside. No
@@ -202,8 +193,8 @@ const blogPostingSchema = {
             <div class="meta font-mono text-xs text-muted flex flex-wrap items-center gap-x-4 gap-y-1 border-t-[3px] border-double border-b-[3px] border-rule py-3">
                 <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
                 <span>{readTime}</span>
-                {postItalianUrl && (
-                    <PostLangSwitch lang={lang} englishUrl={postEnglishUrl} italianUrl={postItalianUrl} />
+                {alternates.length > 1 && (
+                    <PostLangSwitch lang={lang} alternates={alternates} />
                 )}
                 {seriesMeta && (
                     <span>{ordinal(seriesMeta.position, lang)} {ui.inSeries} {seriesMeta.label}</span>

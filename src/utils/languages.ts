@@ -94,3 +94,47 @@ export function ordinal(n: number, lang: SupportedLang): string {
   if (j === 3 && k !== 13) return `${n}rd`;
   return `${n}th`;
 }
+
+export interface Alternate {
+  lang: SupportedLang;
+  href: string;
+}
+
+/** Open Graph form of a language's locale: "es-ES" becomes "es_ES". */
+export function ogLocale(code: SupportedLang): string {
+  return getLanguage(code).locale.replace('-', '_');
+}
+
+/**
+ * Languages a post is translated into (never English), in registry order.
+ * Takes plain frontmatter so it works on any collection entry's `data`.
+ */
+export function translationLangs(
+  entries: { lang?: string; translationOf?: string }[],
+  slug: string,
+): SupportedLang[] {
+  const found = new Set(
+    entries.filter((e) => e.translationOf === slug && e.lang !== 'en').map((e) => e.lang),
+  );
+  return LANGUAGES.map((l) => l.code).filter((code) => code !== DEFAULT_LANG && found.has(code));
+}
+
+/** English first, then each translation. Empty when the post has none. */
+export function buildPostAlternates(
+  slug: string,
+  translations: SupportedLang[],
+  siteUrl: string,
+): Alternate[] {
+  const present = LANGUAGES.filter((l) => l.code === DEFAULT_LANG || translations.includes(l.code));
+  if (present.length < 2) return [];
+  return present.map((l) => ({ lang: l.code, href: `${siteUrl}${l.postPath(slug)}` }));
+}
+
+/** Link tags for the head: one per language, x-default is English. */
+export function hreflangLinks(alternates: Alternate[] | undefined): { hreflang: string; href: string }[] {
+  if (!alternates || alternates.length === 0) return [];
+  const links = alternates.map((a) => ({ hreflang: a.lang as string, href: a.href }));
+  const fallback = alternates.find((a) => a.lang === DEFAULT_LANG);
+  if (fallback) links.push({ hreflang: 'x-default', href: fallback.href });
+  return links;
+}

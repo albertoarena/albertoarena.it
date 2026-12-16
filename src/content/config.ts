@@ -16,7 +16,7 @@ const postsCollection = defineCollection({
     cover: z.string().optional(),
     coverAlt: z.string().optional(),
     pinned: z.boolean().default(false),
-    lang: z.enum(['en', 'it']).default('en'),
+    lang: z.enum(['en', 'it', 'es']).default('en'),
     translationOf: z.string().optional(),
     /*
       Generalised series (redesign-plan.md §7, §10). `slug` groups posts,

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Rail from '@/components/Rail.astro';
+import type { Alternate, SupportedLang } from '@/utils/languages';
 import ThemeSwitcher from '@/components/ThemeSwitcher.astro';
 import Footer from '@/components/Footer.astro';
 import CookieConsent from '@/components/CookieConsent.astro';
@@ -11,15 +12,14 @@ interface Props {
   image?: string;
   imageAlt?: string;
   article?: boolean;
-  lang?: 'en' | 'it';
-  hreflangEn?: string;
-  hreflangIt?: string;
+  lang?: SupportedLang;
+  alternates?: Alternate[];
   noViewTransitions?: boolean;
   noindex?: boolean;
   wide?: boolean;
 }
 
-const { title, description, image, imageAlt, article = false, lang = 'en', hreflangEn, hreflangIt, noViewTransitions = false, noindex = false, wide = false } = Astro.props;
+const { title, description, image, imageAlt, article = false, lang = 'en', alternates, noViewTransitions = false, noindex = false, wide = false } = Astro.props;
 ---
 
 <BaseLayout
@@ -29,8 +29,7 @@ const { title, description, image, imageAlt, article = false, lang = 'en', hrefl
   imageAlt={imageAlt}
   article={article}
   lang={lang}
-  hreflangEn={hreflangEn}
-  hreflangIt={hreflangIt}
+  alternates={alternates}
   noViewTransitions={noViewTransitions}
   noindex={noindex}
 >
@@ -44,7 +43,7 @@ const { title, description, image, imageAlt, article = false, lang = 'en', hrefl
     index.astro is the first caller, for the homepage's two-lane grid.
   -->
   <div class="min-[900px]:grid min-[900px]:grid-cols-[14rem_minmax(0,1fr)]">
-    <Rail hreflangEn={hreflangEn} hreflangIt={hreflangIt} />
+    <Rail alternates={alternates} />
     <div class="min-w-0 min-[900px]:col-start-2">
       <div class="flex justify-end px-6 pt-6 min-[900px]:px-8 min-[900px]:pt-8">
         <ThemeSwitcher />

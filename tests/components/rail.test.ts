@@ -11,8 +11,11 @@ describe('Rail.astro accessibility', () => {
   it('has no structural accessibility violations', async () => {
     const results = await auditComponent(Rail, {
       props: {
-        hreflangEn: 'https://albertoarena.it/',
-        hreflangIt: 'https://albertoarena.it/it/',
+        alternates: [
+          { lang: 'en', href: 'https://albertoarena.it/' },
+          { lang: 'it', href: 'https://albertoarena.it/it/' },
+          { lang: 'es', href: 'https://albertoarena.it/es/' },
+        ],
       },
     });
     expect(results.violations).toEqual([]);
