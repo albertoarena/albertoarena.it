@@ -32,6 +32,7 @@ export const seriesRegistry: SeriesEntry[] = [
     slug: 'truss',
     title: 'Truss',
     metaLabel: 'Truss series',
+    metaLabels: { it: 'serie Truss' },
     description: "Building a live, zoomable ER diagram for your Laravel app's database schema.",
     pinned: true,
   },
@@ -39,7 +40,7 @@ export const seriesRegistry: SeriesEntry[] = [
     slug: 'how-to-use-ai',
     title: 'How to use AI',
     metaLabel: 'how to use AI series',
-    metaLabels: { es: 'la serie Cómo usar la IA' },
+    metaLabels: { it: "serie Come usare l'IA", es: 'la serie Cómo usar la IA' },
     description: 'Practitioner discipline for working with AI: review, trust, safety, and context.',
     pinned: true,
   },
@@ -47,6 +48,7 @@ export const seriesRegistry: SeriesEntry[] = [
     slug: 'laravel-beyond-php',
     title: 'Laravel beyond PHP',
     metaLabel: 'Laravel beyond PHP series',
+    metaLabels: { it: 'serie Laravel oltre PHP' },
     description: 'Laravel Rust and Laravel Go from the point of view of a PHP developer: what stays the same, what changes, and what the compiler asks of you.',
   },
   {
@@ -71,6 +73,7 @@ export const seriesRegistry: SeriesEntry[] = [
     slug: 'ci',
     title: 'CI tooling',
     metaLabel: 'CI tooling thread',
+    metaLabels: { it: 'serie Strumenti CI' },
     description: 'Tooling that keeps a Laravel pipeline honest: catching config drift before deploy, and deploying safely to shared hosting.',
   },
 ];

@@ -51,7 +51,7 @@ describe('language registry', () => {
     expect(en.sendEmail).toBe('send me an email');
     expect(it_.sendEmail).toBe('inviami un’email');
     expect(en.inSeries).toBe('in the');
-    expect(it_.inSeries).toBe('in');
+    expect(it_.inSeries).toBe('nella');
   });
 
   it('has Spanish strings that are not copies of the English ones', () => {

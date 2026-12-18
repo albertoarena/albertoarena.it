@@ -50,7 +50,7 @@ export const LANGUAGES: Language[] = [
     ui: {
       onThisPage: 'In questa pagina',
       viewSeries: 'Vedi la serie',
-      inSeries: 'in',
+      inSeries: 'nella',
       foundMistake: 'Hai trovato un errore, o non sei d’accordo?',
       openDiscussion: 'Apri una discussione su GitHub',
       or: 'o ',
