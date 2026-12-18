@@ -52,6 +52,12 @@ describe('translated posts', () => {
       expect(existsSync(join('dist', 'posts', slug, lang, 'index.html'))).toBe(true);
     });
 
+    it('renders every series link with visible text', () => {
+      const html = page(slug, lang);
+      const empty = [...html.matchAll(/<a\b[^>]*href="\/posts\/[^"]*"[^>]*>\s*<\/a>/g)].map((m) => m[0]);
+      expect(empty).toEqual([]);
+    });
+
     it('declares its language and locale', () => {
       const html = page(slug, lang);
       expect(html).toMatch(new RegExp(`<html lang="${lang}"`));

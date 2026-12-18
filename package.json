@@ -20,7 +20,7 @@
     "test:cheatsheet-pdf": "vitest run tests/cheatsheet-pdf.test.ts",
     "test:profile-readme": "vitest run tests/update-profile-readme.test.ts",
     "test:translations": "astro build && vitest run tests/translations.test.ts",
-    "test:units": "vitest run tests/top-tags.test.ts tests/code-label-contrast.test.js tests/languages.test.ts tests/alternates.test.ts",
+    "test:units": "vitest run tests/top-tags.test.ts tests/code-label-contrast.test.js tests/languages.test.ts tests/alternates.test.ts tests/series-labels.test.ts",
     "test:image-budget": "vitest run tests/image-budget.test.ts tests/thumbs.test.ts",
     "test:site-links": "astro build && vitest run tests/site-links.test.ts",
     "test:newsletter": "astro build && vitest run tests/newsletter-signup.test.ts",

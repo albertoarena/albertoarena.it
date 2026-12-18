@@ -5,6 +5,7 @@ import {
   getLanguage,
   ordinal,
   isSupportedLang,
+  localizeSeriesItem,
 } from '../src/utils/languages';
 
 describe('language registry', () => {
@@ -79,5 +80,31 @@ describe('language registry', () => {
     expect(isSupportedLang('es')).toBe(true);
     expect(isSupportedLang('fr')).toBe(false);
     expect(isSupportedLang(undefined)).toBe(false);
+  });
+});
+
+describe('localizeSeriesItem', () => {
+  const en = { slug: 'part-1', title: 'English title' };
+
+  it('uses the translation in the reader language when one exists', () => {
+    expect(localizeSeriesItem('es', en, { title: 'Titulo' })).toEqual({
+      title: 'Titulo',
+      href: '/posts/part-1/es/',
+    });
+    expect(localizeSeriesItem('it', en, { title: 'Titolo' }).href).toBe('/posts/part-1/it/');
+  });
+
+  it('falls back to the English post when that part has no translation', () => {
+    expect(localizeSeriesItem('es', en, null)).toEqual({
+      title: 'English title',
+      href: '/posts/part-1/',
+    });
+  });
+
+  it('keeps English readers on English', () => {
+    expect(localizeSeriesItem('en', en, { title: 'ignored' })).toEqual({
+      title: 'English title',
+      href: '/posts/part-1/',
+    });
   });
 });

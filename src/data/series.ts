@@ -5,11 +5,18 @@
   title/description/meta-line wording per slug, for /series, /series/[slug],
   and PostLayout's meta line + aside.
 */
+import type { SupportedLang } from '../utils/languages';
+
 export interface SeriesEntry {
   slug: string;
   title: string;
   /** Completes "Nth in the {metaLabel}" in the post meta line. */
   metaLabel: string;
+  /**
+   * Meta-line label in other languages, for series that have translated
+   * posts. A language without an entry falls back to `metaLabel`.
+   */
+  metaLabels?: Partial<Record<'it' | 'es', string>>;
   description: string;
   /**
    * Same convention as posts' `pinned` field: floats an entry to the top of
@@ -32,6 +39,7 @@ export const seriesRegistry: SeriesEntry[] = [
     slug: 'how-to-use-ai',
     title: 'How to use AI',
     metaLabel: 'how to use AI series',
+    metaLabels: { es: 'la serie Cómo usar la IA' },
     description: 'Practitioner discipline for working with AI: review, trust, safety, and context.',
     pinned: true,
   },
@@ -69,6 +77,13 @@ export const seriesRegistry: SeriesEntry[] = [
 
 export function getSeriesEntry(slug: string): SeriesEntry | undefined {
   return seriesRegistry.find((entry) => entry.slug === slug);
+}
+
+/** The meta-line label in `lang`, falling back to English, then to the slug. */
+export function getSeriesMetaLabel(slug: string, lang: SupportedLang): string {
+  const entry = getSeriesEntry(slug);
+  if (!entry) return slug;
+  return (lang === 'en' ? undefined : entry.metaLabels?.[lang]) ?? entry.metaLabel;
 }
 
 /*

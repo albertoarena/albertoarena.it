@@ -11,8 +11,8 @@ import { siteConfig } from "../utils/config";
 import NewsletterSignup from "../components/NewsletterSignup.astro";
 import ReadingModeToggle from "../components/ReadingModeToggle.astro";
 import { getPostSlug } from "../utils/helpers";
-import { getSeriesEntry } from "../data/series";
-import { getLanguage, ordinal, type Alternate, type SupportedLang } from "../utils/languages";
+import { getSeriesMetaLabel } from "../data/series";
+import { getLanguage, localizeSeriesItem, ordinal, type Alternate, type SupportedLang } from "../utils/languages";
 import readingTime from "reading-time";
 import { Picture } from "astro:assets";
 
@@ -72,13 +72,12 @@ const enPosts = allPosts
     .filter((p) => (p.data.lang ?? 'en') === 'en')
     .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
 
-// English slug -> its Italian translation entry, if one exists — lets the
-// series aside show localized titles/links when reading the Italian version
-// of a post, even though series membership and order only live on the
-// English frontmatter (comment above enPosts).
-const itPostBySourceSlug = new Map(
+// English slug -> its translation in the page language, if one exists. Lets the
+// series aside show localized titles/links when reading a translated post,
+// even though series membership and order only live on the English frontmatter.
+const translationBySourceSlug = new Map(
     allPosts
-        .filter((p): p is typeof p & { data: { translationOf: string } } => p.data.lang === 'it' && !!p.data.translationOf)
+        .filter((p): p is typeof p & { data: { translationOf: string } } => p.data.lang === lang && lang !== 'en' && !!p.data.translationOf)
         .map((p) => [p.data.translationOf, p]),
 );
 
@@ -91,17 +90,18 @@ if (post.data.series) {
     const idx = seriesPosts.findIndex((p) => getPostSlug(p) === slug);
     seriesMeta = {
         slug: seriesSlug,
-        label: getSeriesEntry(seriesSlug)?.metaLabel ?? seriesSlug,
+        label: getSeriesMetaLabel(seriesSlug, lang),
         position: idx + 1,
         posts: seriesPosts.map((p, i) => {
             const pSlug = getPostSlug(p);
             const isCurrent = pSlug === slug;
-            const itPost = itPostBySourceSlug.get(pSlug);
-            const useIt = lang === 'it' && !!itPost;
+            const item = isCurrent
+                ? { title: post.data.title, href: getLanguage(lang).postPath(pSlug) }
+                : localizeSeriesItem(lang, { slug: pSlug, title: p.data.title }, translationBySourceSlug.get(pSlug)?.data);
             return {
                 slug: pSlug,
-                title: isCurrent ? post.data.title : useIt ? itPost!.data.title : p.data.title,
-                href: useIt ? `/posts/${pSlug}/it/` : `/posts/${pSlug}/`,
+                title: item.title,
+                href: item.href,
                 order: i + 1,
                 isCurrent,
             };

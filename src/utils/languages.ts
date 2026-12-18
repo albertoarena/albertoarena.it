@@ -138,3 +138,18 @@ export function hreflangLinks(alternates: Alternate[] | undefined): { hreflang: 
   if (fallback) links.push({ hreflang: 'x-default', href: fallback.href });
   return links;
 }
+
+/**
+ * Title and link for one series entry as seen by a reader in `lang`: the
+ * translation when that part has one, the English post otherwise.
+ */
+export function localizeSeriesItem(
+  lang: SupportedLang,
+  english: { slug: string; title: string },
+  translation: { title: string } | null | undefined,
+): { title: string; href: string } {
+  if (lang === DEFAULT_LANG || !translation) {
+    return { title: english.title, href: getLanguage(DEFAULT_LANG).postPath(english.slug) };
+  }
+  return { title: translation.title, href: getLanguage(lang).postPath(english.slug) };
+}
