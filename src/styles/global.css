@@ -848,6 +848,9 @@ html[data-reading] .post-content pre {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   width: 1.4rem;
+  /* The rows are flex containers: without this the column shrinks on rows
+     whose title wraps, and the text start drifts from row to row. */
+  flex: none;
   display: inline-block;
   text-align: right;
   margin-right: 0.625rem;
