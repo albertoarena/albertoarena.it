@@ -4,6 +4,7 @@ import Layout from "../../../components/Layout.astro";
 import PostLangSwitch from "../../../components/PostLangSwitch.astro";
 import LinkedInCta from "../../../components/LinkedInCta.astro";
 import { siteConfig } from "@/utils/config";
+import type { Alternate } from "@/utils/languages";
 
 export async function getStaticPaths() {
     const allPages = await getCollection("pages");
@@ -21,19 +22,22 @@ const { Content } = await render(page);
 const slug = page.data.translationOf!;
 const englishPath = `/pages/${slug}/`;
 const italianPath = `/pages/${slug}/it/`;
+const alternates: Alternate[] = [
+    { lang: 'en', href: `${siteConfig.url}${englishPath}` },
+    { lang: 'it', href: `${siteConfig.url}${italianPath}` },
+];
 ---
 
 <Layout
     title={page.data.title}
     lang="it"
-    hreflangEn={`${siteConfig.url}${englishPath}`}
-    hreflangIt={`${siteConfig.url}${italianPath}`}
+    alternates={alternates}
     wide
 >
     <article class="prose dark:prose-invert ledger-measure">
         <h1 class="font-sans text-3xl font-bold text-ink dark:text-white mb-3">{page.data.title}</h1>
         <div class="meta font-mono text-xs text-muted border-t border-b border-rule py-3 mb-6 not-prose">
-            <PostLangSwitch lang="it" englishUrl={englishPath} italianUrl={italianPath} />
+            <PostLangSwitch lang="it" alternates={alternates} />
         </div>
         <Content />
         {slug === 'consulting' && <LinkedInCta lang="it" />}

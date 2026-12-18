@@ -1,18 +1,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import type { SupportedLang } from './languages';
 
-export type SupportedLang = 'en' | 'it';
+export type { SupportedLang };
 
-export async function getEnglishPosts(): Promise<CollectionEntry<'posts'>[]> {
+/** The translation of an English post into `lang`, if that post has one. */
+export async function findTranslation(
+  englishSlug: string,
+  lang: SupportedLang,
+): Promise<CollectionEntry<'posts'> | null> {
   const posts = await getCollection('posts');
-  return posts.filter((p) => (p.data.lang ?? 'en') === 'en' && !p.data.draft);
-}
-
-export async function getItalianPosts(): Promise<CollectionEntry<'posts'>[]> {
-  const posts = await getCollection('posts');
-  return posts.filter((p) => p.data.lang === 'it' && !p.data.draft);
-}
-
-export async function findItalianTranslation(englishSlug: string): Promise<CollectionEntry<'posts'> | null> {
-  const posts = await getCollection('posts');
-  return posts.find((p) => p.data.lang === 'it' && p.data.translationOf === englishSlug) ?? null;
+  return posts.find((p) => p.data.lang === lang && p.data.translationOf === englishSlug) ?? null;
 }

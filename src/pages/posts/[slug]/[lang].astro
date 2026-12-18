@@ -1,0 +1,42 @@
+---
+import { getCollection, render } from "astro:content";
+import PostLayout from "../../../layouts/PostLayout.astro";
+import { siteConfig } from "@/utils/config";
+import { buildPostAlternates, isSupportedLang, translationLangs } from "@/utils/languages";
+
+// One route for every translation (/posts/<slug>/it/, /posts/<slug>/es/, ...):
+// a post gets a page per translation file it has, no per-language route file.
+export async function getStaticPaths() {
+    const allPosts = await getCollection("posts");
+    const translations = allPosts.filter(
+        (p) => p.data.lang !== 'en' && isSupportedLang(p.data.lang) && p.data.translationOf
+    );
+
+    return translations.map((post) => ({
+        params: { slug: post.data.translationOf, lang: post.data.lang },
+        props: {
+            post,
+            alternates: buildPostAlternates(
+                post.data.translationOf!,
+                translationLangs(allPosts.map((p) => p.data), post.data.translationOf!),
+                siteConfig.url,
+            ),
+        },
+    }));
+}
+
+const { post, alternates } = Astro.props;
+const { Content, headings } = await render(post);
+
+const slug = post.data.translationOf!;
+---
+
+<PostLayout
+    post={post}
+    slug={slug}
+    lang={post.data.lang}
+    alternates={alternates}
+    headings={headings}
+>
+    <Content />
+</PostLayout>

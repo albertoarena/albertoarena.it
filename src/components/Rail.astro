@@ -1,12 +1,12 @@
 ---
 import { siteConfig } from '@/utils/config';
+import type { Alternate } from '@/utils/languages';
 
 interface Props {
-  hreflangEn?: string;
-  hreflangIt?: string;
+  alternates?: Alternate[];
 }
 
-const { hreflangEn, hreflangIt } = Astro.props;
+const { alternates = [] } = Astro.props;
 const currentPath = Astro.url.pathname;
 
 function isActive(path: string) {
@@ -17,8 +17,8 @@ function isExternal(path: string) {
   return path.startsWith('http://') || path.startsWith('https://');
 }
 
-// Both are same-origin URLs built from Astro.site elsewhere, safe to read the pathname off directly.
-const currentIsEnglish = hreflangEn ? new URL(hreflangEn).pathname === currentPath : false;
+// Same-origin URLs built from the site URL elsewhere, safe to read the pathname off directly.
+const currentLang = alternates.find((a) => new URL(a.href).pathname === currentPath)?.lang;
 ---
 
 <aside
@@ -90,19 +90,18 @@ const currentIsEnglish = hreflangEn ? new URL(hreflangEn).pathname === currentPa
       <a href={`https://dev-null.sh/@${siteConfig.author.contacts.devnull}`} target="_blank" rel="me noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">dev-null</a>
       <a href="https://phpc.social/@albertoarena" target="_blank" rel="me noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">Mastodon</a>
     </span>
-    {hreflangEn && hreflangIt && (
+    {alternates.length > 1 && (
       <span>
-        <a
-          href={hreflangEn}
-          class:list={currentIsEnglish ? 'text-ink dark:text-white font-semibold' : 'hover:text-accent'}
-          aria-current={currentIsEnglish ? 'page' : undefined}
-        >EN</a>
-        {' · '}
-        <a
-          href={hreflangIt}
-          class:list={!currentIsEnglish ? 'text-ink dark:text-white font-semibold' : 'hover:text-accent'}
-          aria-current={!currentIsEnglish ? 'page' : undefined}
-        >IT</a>
+        {alternates.map((a, i) => (
+          <>
+            {i > 0 && ' · '}
+            <a
+              href={a.href}
+              class:list={currentLang === a.lang ? 'text-ink dark:text-white font-semibold' : 'hover:text-accent'}
+              aria-current={currentLang === a.lang ? 'page' : undefined}
+            >{a.lang.toUpperCase()}</a>
+          </>
+        ))}
       </span>
     )}
   </div>
