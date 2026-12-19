@@ -14,13 +14,14 @@ const buildItems = siteConfig.railNav.find((g) => g.label === 'build')!.items;
 const UTM = 'utm_source=albertoarena.it';
 
 describe('rail build section', () => {
-  it('lists truss, cogway, sudoplay, sudohire, phplives in that order', () => {
-    expect(buildItems.slice(0, 5).map((i) => i.label)).toEqual([
+  it('lists truss, cogway, sudoplay, sudohire, phplives, sudotuesday in that order', () => {
+    expect(buildItems.slice(0, 6).map((i) => i.label)).toEqual([
       'truss',
       'cogway',
       'sudoplay',
       'sudohire',
       'phplives',
+      'sudotuesday',
     ]);
   });
 
@@ -43,7 +44,7 @@ describe('rail build section', () => {
   });
 
   it('renders every link in the built rail, opening externally', () => {
-    for (const host of ['sudoplay.dev', 'sudohire.dev', 'phplives.dev']) {
+    for (const host of ['sudoplay.dev', 'sudohire.dev', 'phplives.dev', 'sudotuesday.dev']) {
       const a = doc.querySelector(`aside a[href^="https://${host}/"], nav a[href^="https://${host}/"]`);
       expect(a, host).not.toBeNull();
       expect(a!.getAttribute('target')).toBe('_blank');
@@ -51,6 +52,19 @@ describe('rail build section', () => {
     }
     const sudo = doc.querySelector('nav a[href^="https://sudoplay.dev/"]')!;
     expect(sudo.getAttribute('href')).toContain(UTM);
+  });
+});
+
+describe('sudotuesday link', () => {
+  it('is untagged, so the referrer shows in its own analytics', () => {
+    const item = buildItems.find((i) => i.label === 'sudotuesday')!;
+    expect(item.path).toBe('https://sudotuesday.dev/');
+  });
+
+  it('has a card on the homepage and a line on /subscribe/', () => {
+    expect(doc.querySelector('main a[href="https://sudotuesday.dev/"]')).not.toBeNull();
+    const subscribe = new JSDOM(readFileSync(join('dist', 'subscribe', 'index.html'), 'utf8')).window.document;
+    expect(subscribe.querySelector('main a[href="https://sudotuesday.dev/"]')).not.toBeNull();
   });
 });
 
