@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="es" class="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/x-icon" href="/favicon.ico"><link rel="canonical" href="https://albertoarena.it/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/es/"><link rel="alternate" hreflang="en" href="https://albertoarena.it/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/"><link rel="alternate" hreflang="it" href="https://albertoarena.it/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/it/"><link rel="alternate" hreflang="es" href="https://albertoarena.it/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/es/"><link rel="alternate" hreflang="x-default" href="https://albertoarena.it/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/"><link rel="sitemap" href="/sitemap-index.xml"><link rel="alternate" type="application/rss+xml" title="A blog by Alberto Arena" href="/rss.xml"><!-- Preload the body serif and the mono weight actually used at first paint --><link rel="preload" as="font" type="font/woff2" href="/_astro/source-serif-4-latin-wght-normal.DMe4EKeb.woff2" crossorigin="anonymous"><link rel="preload" as="font" type="font/woff2" href="/_astro/ibm-plex-mono-latin-400-normal.B6RhGwqP.woff2" crossorigin="anonymous"><title>Por qué sigo escribiendo primero los tests en Laravel aunque la IA escriba el código</title><meta name="description" content="Si la IA escribe el código, ¿para qué escribir primero los tests? Una actualización de Laravel de la versión 8 a la 13 con Claude me mostró qué se le escapa a la revisión y qué detectan los tests."><meta name="author" content="Alberto Arena"><!-- Open Graph / Facebook --><meta property="og:type" content="article"><meta name="fediverse:creator" content="@albertoarena@phpc.social"><meta property="og:url" content="https://albertoarena.it/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/es/"><meta property="og:title" content="Por qué sigo escribiendo primero los tests en Laravel aunque la IA escriba el código"><meta property="og:description" content="Si la IA escribe el código, ¿para qué escribir primero los tests? Una actualización de Laravel de la versión 8 a la 13 con Claude me mostró qué se le escapa a la revisión y qué detectan los tests."><meta property="og:image" content="https://albertoarena.it/images/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dos paneles de código sobre fondo oscuro. A la izquierda, con la etiqueta tests how it works: un spy de Mockery que comprueba que add() se llamó dos veces; tras el refactor falla. A la derecha, con la etiqueta tests what it does: expect total of 1000 and 2000 to be 3000; tras el refactor pasa."><meta property="og:site_name" content="A blog by Alberto Arena"><meta property="og:locale" content="es_ES"><!-- Twitter --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://albertoarena.it/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/es/"><meta name="twitter:title" content="Por qué sigo escribiendo primero los tests en Laravel aunque la IA escriba el código"><meta name="twitter:description" content="Si la IA escribe el código, ¿para qué escribir primero los tests? Una actualización de Laravel de la versión 8 a la 13 con Claude me mostró qué se le escapa a la revisión y qué detectan los tests."><meta name="twitter:image" content="https://albertoarena.it/images/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/cover.jpg"><meta name="twitter:image:alt" content="Dos paneles de código sobre fondo oscuro. A la izquierda, con la etiqueta tests how it works: un spy de Mockery que comprueba que add() se llamó dos veces; tras el refactor falla. A la derecha, con la etiqueta tests what it does: expect total of 1000 and 2000 to be 3000; tras el refactor pasa."><meta name="twitter:creator" content="@alberto_arena"><!-- Structured data --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://albertoarena.it/#person","name":"Alberto Arena","url":"https://albertoarena.it/pages/about/","image":"https://albertoarena.it/photo.jpg","jobTitle":"Senior Software Engineer","sameAs":["https://x.com/alberto_arena","https://www.linkedin.com/in/alberto-arena-ba44a624/","https://github.com/albertoarena","https://www.youtube.com/@AlbertoArenaDev","https://dev-null.sh/@albertoarena"]},{"@type":"WebSite","@id":"https://albertoarena.it/#website","name":"A blog by Alberto Arena","url":"https://albertoarena.it","publisher":{"@id":"https://albertoarena.it/#person"}}]}</script><!-- Theme color, kept in sync with the --accent token per theme --><meta name="theme-color" content="#0b5fd0"><!-- Theme script (prevent flash) --><script>
+      const THEME_COLOR = { light: '#0b5fd0', dark: '#5eb3ff' };
+
+      function setThemeColorMeta(theme) {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', THEME_COLOR[theme]);
+      }
+
+      function applyTheme() {
+        const theme = (() => {
+          if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+            return localStorage.getItem('theme');
+          }
+          if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            return 'dark';
+          }
+          return 'light';
+        })();
+
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.classList.remove('light');
+        } else {
+          document.documentElement.classList.add('light');
+          document.documentElement.classList.remove('dark');
+        }
+        setThemeColorMeta(theme);
+      }
+
+      // Apply theme immediately
+      applyTheme();
+
+      // Re-apply after View Transitions swap
+      document.addEventListener('astro:after-swap', applyTheme);
+
+      // Also handle before swap to prevent flash
+      document.addEventListener('astro:before-swap', (event) => {
+        const theme = localStorage.getItem('theme') ||
+          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        event.newDocument.documentElement.classList.toggle('dark', theme === 'dark');
+        event.newDocument.documentElement.classList.toggle('light', theme === 'light');
+      });
+
+      // Reflect an in-page toggle click immediately, no swap involved
+      document.addEventListener('theme-changed', (event) => setThemeColorMeta(event.detail.theme));
+    </script><!-- Reading mode script (prevent flash, post pages only) --><script>
+      function applyReadingMode() {
+        const onPost = location.pathname.startsWith('/posts/');
+        if (onPost && localStorage.getItem('reading-mode') === '1') {
+          document.documentElement.setAttribute('data-reading', '');
+        } else {
+          document.documentElement.removeAttribute('data-reading');
+        }
+      }
+
+      // Apply immediately
+      applyReadingMode();
+
+      // Re-apply after View Transitions swap
+      document.addEventListener('astro:after-swap', applyReadingMode);
+
+      // Also handle before swap to prevent flash
+      document.addEventListener('astro:before-swap', (event) => {
+        const onPost = event.to.pathname.startsWith('/posts/');
+        const on = onPost && localStorage.getItem('reading-mode') === '1';
+        event.newDocument.documentElement.toggleAttribute('data-reading', on);
+      });
+    </script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B1s6EZz0.js"></script><!--
+      Google Consent Mode v2 defaults, plus the GTM loader itself.
+      Nothing is fetched from Google until __loadGTM runs, which happens only
+      on an "Accept" click (CookieConsent.astro) or, for a returning visitor,
+      once here below when prior consent is read back from storage. Consent
+      Mode alone would suppress the cookie while still loading the tag; this
+      withholds the request too, which is what the privacy policy promises.
+    --><script>(function(){const gtmId = "GTM-PDQBJBL3";
+
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ dataLayer.push(arguments); }
+      // define:vars wraps this whole script in an IIFE, so gtag is not
+      // global by default — CookieConsent.astro's withdrawal control needs
+      // to reach it from outside this closure.
+      window.gtag = gtag;
+
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+
+      window.__loadGTM = function() {
+        if (!gtmId || window._gtmLoaded) return;
+        window._gtmLoaded = true;
+
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+
+        (function(w,d,s,l,i){
+          w[l]=w[l]||[];
+          w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'});
+          var f=d.getElementsByTagName(s)[0],
+              j=d.createElement(s), dl=l!='dataLayer'?'&l='+l:'';
+          j.async=true;
+          j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+          f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer',gtmId);
+
+        // Push page_view on each SPA navigation (View Transitions) — registered once
+        document.addEventListener('astro:after-swap', function() {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({
+            event: 'page_view',
+            page_location: window.location.href,
+            page_path: window.location.pathname,
+            page_title: document.title,
+          });
+        });
+      };
+
+      if (localStorage.getItem('cookieConsent') === 'accepted') {
+        window.__loadGTM();
+      }
+    })();</script><link rel="stylesheet" href="/_astro/index.COKqcsQk.css">
+<style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media(prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}[data-astro-transition-scope]{animation:none!important}}
+</style><style>[data-astro-transition-scope="astro-x7c3hxqt-1"] { view-transition-name: newsletter-signup; }@layer astro { ::view-transition-old(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head> <body class="min-h-screen"> <a href="#main-content" class="skip-to-content">Skip to content</a>   <div class="post-shell min-[900px]:grid min-[900px]:grid-cols-[14rem_minmax(0,1fr)] min-[1180px]:grid-cols-[14rem_minmax(0,1fr)_15rem]"> <aside class="relative border-b min-[900px]:border-b-0 min-[900px]:border-r border-rule
+    flex flex-row min-[900px]:flex-col flex-wrap min-[900px]:flex-nowrap
+    items-start gap-x-7 gap-y-3 min-[900px]:gap-y-6
+    px-5 py-5 min-[900px]:pl-5 min-[900px]:pr-6 min-[900px]:pt-9 min-[900px]:pb-8
+    min-[900px]:sticky min-[900px]:top-0 min-[900px]:self-start
+    min-[900px]:h-screen min-[900px]:w-56 min-[900px]:shrink-0
+    print:hidden"> <div class="rail-ticks hidden min-[900px]:block absolute left-0 top-0 bottom-0 w-1.5" aria-hidden="true"></div> <div class="w-full min-[900px]:w-auto min-[900px]:border-b-[3px] min-[900px]:border-double min-[900px]:border-rule min-[900px]:pb-2.5"> <a href="/" class="font-sans font-semibold text-base leading-tight tracking-tight text-ink dark:text-white hover:text-accent transition-colors"> Alberto Arena </a> <div class="font-mono text-[0.6875rem] uppercase tracking-[0.11em] text-muted mt-1.5"> Senior Software Engineer </div> </div> <nav class="flex flex-row min-[900px]:flex-col flex-wrap gap-x-4 gap-y-0.5 items-baseline min-[900px]:items-stretch" aria-label="Reading"> <div class="hidden min-[900px]:block font-mono text-xs uppercase tracking-[0.16em] text-muted/75 mb-1" aria-hidden="true"> read </div> <a href="/writing/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>writing </a><a href="/series/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>series </a><a href="/cheatsheets/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>cheatsheets </a> </nav><nav class="flex flex-row min-[900px]:flex-col flex-wrap gap-x-4 gap-y-0.5 items-baseline min-[900px]:items-stretch" aria-label="Projects"> <div class="hidden min-[900px]:block font-mono text-xs uppercase tracking-[0.16em] text-muted/75 mb-1" aria-hidden="true"> build </div> <a href="https://trussphp.com/?utm_source=albertoarena.it&utm_medium=referral&utm_campaign=site-nav" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>truss </a><a href="https://cogway.dev/?utm_source=albertoarena.it&utm_medium=referral&utm_campaign=site-nav" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>cogway </a><a href="https://sudoplay.dev/?utm_source=albertoarena.it&utm_medium=referral&utm_campaign=site-nav" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>sudoplay </a><a href="https://sudohire.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>sudohire </a><a href="https://phplives.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>phplives </a><a href="https://sudotuesday.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>sudotuesday </a><a href="/projects/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>projects </a><a href="https://www.youtube.com/@AlbertoArenaDev" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>videos </a> </nav><nav class="flex flex-row min-[900px]:flex-col flex-wrap gap-x-4 gap-y-0.5 items-baseline min-[900px]:items-stretch" aria-label="Work with me"> <div class="hidden min-[900px]:block font-mono text-xs uppercase tracking-[0.16em] text-muted/75 mb-1" aria-hidden="true"> work </div> <a href="/pages/consulting/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>consulting </a><a href="/subscribe/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>subscribe </a><a href="/pages/about/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>about </a> </nav> <div class="w-full min-[900px]:w-auto min-[900px]:mt-auto font-mono text-[0.6875rem] leading-relaxed text-muted flex flex-col gap-1"> <span>Sicily, Italy</span> <span class="flex items-center gap-1.5 mb-1.5"> <span class="inline-block w-[0.45rem] h-[0.45rem] rounded-full bg-ok shrink-0" aria-hidden="true"></span>
+Open to work from November
+</span> <span class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-rule pt-1.5"> <a href="https://github.com/albertoarena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">GitHub</a> <a href="https://x.com/alberto_arena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">X</a> <a href="https://www.linkedin.com/in/alberto-arena-ba44a624/" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">LinkedIn</a> <a href="https://dev-null.sh/@albertoarena" target="_blank" rel="me noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">dev-null</a> <a href="https://phpc.social/@albertoarena" target="_blank" rel="me noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">Mastodon</a> </span>  </div> </aside> <div class="post-shell-main min-w-0 min-[900px]:col-start-2"> <div class="flex justify-end px-6 pt-6 min-[900px]:px-8 min-[900px]:pt-8"> <button data-theme-toggle type="button" class="p-2 text-muted hover:text-accent transition-colors focus:outline-none focus:ring-2 focus:ring-accent" aria-label="Toggle dark mode"> <!-- Sun icon (shown in dark mode to switch to light) --> <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path> </svg> <!-- Moon icon (shown in light mode to switch to dark) --> <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path> </svg> </button> <script type="module">function t(){const e=document.documentElement.classList.contains("dark"),c=e?"light":"dark";e?(document.documentElement.classList.remove("dark"),document.documentElement.classList.add("light"),localStorage.setItem("theme","light")):(document.documentElement.classList.add("dark"),document.documentElement.classList.remove("light"),localStorage.setItem("theme","dark")),document.dispatchEvent(new CustomEvent("theme-changed",{detail:{theme:c}}))}function n(){document.querySelectorAll("[data-theme-toggle]").forEach(e=>{e.removeEventListener("click",t),e.addEventListener("click",t)})}n();document.addEventListener("astro:after-swap",n);</script> </div> <main id="main-content" class="px-6 pb-12 min-[900px]:px-8 min-[900px]:pb-16"> <article class="post-content"> <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Por qué sigo escribiendo primero los tests en Laravel aunque la IA escriba el código","description":"Si la IA escribe el código, ¿para qué escribir primero los tests? Una actualización de Laravel de la versión 8 a la 13 con Claude me mostró qué se le escapa a la revisión y qué detectan los tests.","image":"https://albertoarena.it/images/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/cover.jpg","datePublished":"2026-12-16T09:00:00.000Z","author":{"@id":"https://albertoarena.it/#person"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://albertoarena.it/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/es/"}}</script> <header class="mb-8 ledger-measure"> <p class="eyebrow font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-accent mb-3"> AI </p> <h1 class="font-sans text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[1.15] tracking-[-0.025em] font-[660] mb-4 max-w-[26ch] text-ink dark:text-white"> Por qué sigo escribiendo primero los tests en Laravel aunque la IA escriba el código </h1> <p class="standfirst text-lg text-ink-2 mb-6 max-w-[60ch]"> Si la IA escribe el código, ¿para qué escribir primero los tests? Una actualización de Laravel de la versión 8 a la 13 con Claude me mostró qué se le escapa a la revisión y qué detectan los tests. </p> <div class="meta font-mono text-xs text-muted flex flex-wrap items-center gap-x-4 gap-y-1 border-t-[3px] border-double border-b-[3px] border-rule py-3"> <time datetime="2026-12-16T09:00:00.000Z">16 de diciembre de 2026</time> <span>6 min read</span> <span class="font-mono"> <a href="/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/" class="text-accent hover:underline">EN</a> <span class="text-muted"> &middot; </span><a href="/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/it/" class="text-accent hover:underline">IT</a> <span class="text-muted"> &middot; </span><a href="/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/es/" aria-current="page" class="text-ink dark:text-white font-semibold">ES</a>  </span> <span>11.º en la serie Cómo usar la IA</span>  </div> </header>  <figure class="mb-10"> <img src="/images/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/cover.jpg" alt="Dos paneles de código sobre fondo oscuro. A la izquierda, con la etiqueta tests how it works: un spy de Mockery que comprueba que add() se llamó dos veces; tras el refactor falla. A la derecha, con la etiqueta tests what it does: expect total of 1000 and 2000 to be 3000; tras el refactor pasa." width="1200" height="628" loading="eager" fetchpriority="high" class="w-full aspect-[1.91/1] object-cover border border-rule"> </figure> <details class="toc-mobile min-[1180px]:hidden mb-8 border border-rule px-4 py-3 not-prose"> <summary class="font-mono text-xs uppercase tracking-[0.1em] text-muted cursor-pointer"> En esta página </summary> <ul class="toc-list mt-3 font-mono text-sm leading-relaxed"> <li> <a href="#la-revisión-no-ve-el-código-que-se-lee-bien" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">La revisión no ve el código que se lee bien</a> </li><li> <a href="#escribe-el-test-primero-y-déjalo-por-escrito" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">Escribe el test primero y déjalo por escrito</a> </li><li> <a href="#nunca-dejes-que-el-agente-reescriba-el-test" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">Nunca dejes que el agente reescriba el test</a> </li><li> <a href="#prueba-lo-que-hace-el-código-no-cómo-lo-hace" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">Prueba lo que hace el código, no cómo lo hace</a> </li><li> <a href="#si-cuesta-probarlo-es-una-señal-sobre-el-diseño" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">Si cuesta probarlo, es una señal sobre el diseño</a> </li> </ul> </details> <details class="series-mobile min-[1180px]:hidden mb-8 border border-rule px-4 py-3 not-prose"> <summary class="font-mono text-xs uppercase tracking-[0.1em] text-muted cursor-pointer"> la serie Cómo usar la IA </summary> <ul class="mt-3 font-mono text-sm leading-relaxed"> <li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">1</span> <a href="/posts/ai-hallucination-in-coding-agents/" class="text-ink-2 hover:text-accent">AI Code Hallucinations: When Your AI Writes Confident Nonsense</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">2</span> <a href="/posts/we-became-editors-in-chief/" class="text-ink-2 hover:text-accent">We Became Editors-in-Chief, and Nobody Trained Us</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">3</span> <a href="/posts/claude-code-auto-mode-still-needs-a-human/" class="text-ink-2 hover:text-accent">Claude Code Auto Mode: What Still Needs a Human</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">4</span> <a href="/posts/context-engineering-not-slop/" class="text-ink-2 hover:text-accent">Context Engineering: The Discipline That Keeps AI From Writing Slop</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">5</span> <a href="/posts/agent-teams-isolated-reviewer/" class="text-ink-2 hover:text-accent">Agent Teams: Why I Don&#39;t Let My Reviewer See My Reasoning</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">6</span> <a href="/posts/i-told-claude-not-to-sign-my-commits/" class="text-ink-2 hover:text-accent">I told Claude not to sign my commits. It signed 25 of them</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">7</span> <a href="/posts/the-effort-was-the-filter/" class="text-ink-2 hover:text-accent">The Effort Was the Filter</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">8</span> <a href="/posts/the-sound-of-silence/" class="text-ink-2 hover:text-accent">The Sound of Silence: What Your AI Agent Does Not Tell You</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">9</span> <a href="/posts/what-i-learned-from-my-first-claude-code-cloud-sessions/" class="text-ink-2 hover:text-accent">What I Learned From My First Claude Code Cloud Sessions</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">10</span> <a href="/posts/passing-tests-do-not-make-an-ai-built-app-safe/" class="text-ink-2 hover:text-accent">Passing tests do not make an AI-built app safe</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">11</span> <span class="text-accent font-semibold">Por qué sigo escribiendo primero los tests en Laravel aunque la IA escriba el código</span> </li> </ul> <a href="/series/how-to-use-ai/" class="block mt-3 pt-3 border-t border-rule-soft font-mono text-sm text-accent hover:underline"> Ver la serie &rarr;
+</a> </details> <!-- Prose body at reading measure --> <div class="prose dark:prose-invert ledger-measure">  <p>Hace poco actualicé una aplicación Laravel antigua de la versión 8 a la 13, de una en una, mientras Claude escribía la mayor parte del código. Por el camino, algunos tests que ya existían en el proyecto se pusieron en rojo. Los habían escrito mucho antes de la actualización, y fallaban porque el framework había cambiado por debajo. Más tarde, al probar el frontend en la última versión, encontré más errores y añadí tests nuevos para ellos. Sin la suite, no habría visto esos fallos. Si la IA escribe el código, ¿por qué seguir escribiendo primero los tests?</p>
+<h2 id="la-revisión-no-ve-el-código-que-se-lee-bien">La revisión no ve el código que se lee bien</h2>
+<p>Reviso casi todos los commits de Claude. Aun así, se me escapan cosas en el código de la IA. El problema es que se lee bien. El código de la IA parece limpio. Un valor por defecto puede cambiar entre versiones, y el diff sigue pareciendo normal, así que nada en él pide una segunda mirada.</p>
+<p>Un test no se fija en cómo se lee el código. Ejecuta el código y compara el resultado con lo que tú decidiste que debía ser. Por eso es la única parte de la revisión que no se deja engañar por un buen estilo. Una actualización lo deja claro, porque cambia mucho código a la vez y necesitas algo que te diga qué se ha roto. Con IA, ese momento llega más a menudo, porque cada hora cambia más código que antes.</p>
+<h2 id="escribe-el-test-primero-y-déjalo-por-escrito">Escribe el test primero y déjalo por escrito</h2>
+<p>Usaba TDD mucho antes de usar IA, y lo considero obligatorio cuando trabajo con un agente. El agente no lo sabe si no se lo dices. Sin la regla, escribe el código sin tests, o escribe los tests después del código, que es peor.</p>
+<p>Un test escrito después del código describe lo que el código ya hace, así que el día que lo escribes no puede demostrar que el código está mal. El orden importa: el test existe primero, y lo ves fallar por el motivo correcto antes de que aparezca ningún código de producción.</p>
+<p>Por eso la regla va en <code>CLAUDE.md</code> o en <code>AGENTS.md</code>, donde el agente la lee al empezar cada sesión. Esta es la regla de TDD de <a href="https://github.com/albertoarena/laravel-truss" rel="noopener noreferrer" target="_blank">Truss</a>, mi paquete open source para Laravel que genera un ER diagram (ERD), un poco acortada:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="--shiki-light:#953800;--shiki-dark:#FFA657">-</span><span style="--shiki-light:#1F2328;--shiki-light-font-weight:bold;--shiki-dark:#E6EDF3;--shiki-dark-font-weight:bold"> **TDD is mandatory, and it is an ordering rule, not just a coverage rule.**</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  For every change (feature, fix, refactor), in this order: (1) write the</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  test, (2) run it and watch it fail for the right reason (red), (3) write</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  the implementation to make it pass (green). Writing production code before</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  its test is a violation </span><span style="--shiki-light:#1F2328;--shiki-light-font-style:italic;--shiki-dark:#E6EDF3;--shiki-dark-font-style:italic">*even if*</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> a passing test is added right afterwards:</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  the test must exist and fail first. Never commit implementation without a</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  corresponding test.</span></span></code></pre>
+<h2 id="nunca-dejes-que-el-agente-reescriba-el-test">Nunca dejes que el agente reescriba el test</h2>
+<p>Una segunda regla se ocupa de los propios tests. Cuando un test falla, la forma más rápida de ponerlo en verde es cambiar el test, y un agente puede hacerlo si la regla no se lo prohíbe.</p>
+<p>Yo no lo permito. Si un test falla después de un refactor, quiero hablarlo antes. Un test que falla significa una de dos cosas: el refactor fue más allá de lo acordado, o el test comprobaba algo equivocado. Solo una persona que conozca los criterios de aceptación puede decir cuál de las dos es.</p>
+<p>La excepción es un cambio trivial que no modifica la comprobación. Cambiar <code>$this->assertTrue($count === 1)</code> por <code>$this->assertSame(1, $count)</code> pasa y falla en los mismos casos, y da un mensaje más claro cuando falla. El agente puede hacer ese cambio sin preguntarme.</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="--shiki-light:#953800;--shiki-dark:#FFA657">-</span><span style="--shiki-light:#1F2328;--shiki-light-font-weight:bold;--shiki-dark:#E6EDF3;--shiki-dark-font-weight:bold"> **Never change an existing test to make it pass.**</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> If an existing test</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  fails after a change, stop and report which one and why. Do not edit,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  loosen, skip or delete it. I decide whether the code or the test is wrong. A trivial edit</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  that leaves the check unchanged, such as a more precise assertion for the</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  same condition, is allowed without asking.</span></span></code></pre>
+<h2 id="prueba-lo-que-hace-el-código-no-cómo-lo-hace">Prueba lo que hace el código, no cómo lo hace</h2>
+<p>El argumento habitual contra los tests unitarios es que se rompen cada vez que haces un refactor. Eso es cierto para algunos tests, y esos tests comprueban cómo funciona el código en lugar de lo que hace.</p>
+<p>Aquí tienes el mismo comportamiento probado de las dos formas, en Pest. La clase suma las líneas de un pedido, y la primera versión pide a una clase auxiliar que haga cada suma.</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="php"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">class</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> TotalCalculator</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">{</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> function</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> add</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">int</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $a, </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">int</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $b)</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> int</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">        return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $a </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">+</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $b;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    }</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">class</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> Checkout</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">{</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> function</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> __construct</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">private</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> TotalCalculator</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $totals) {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> function</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> total</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">array</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $lines)</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> int</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        $sum </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> 0</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">;</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">        foreach</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> ($lines </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">as</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $line) {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">            $sum </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> $this</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">totals</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">add</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">($sum, $line);</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">        return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $sum;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    }</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#57606A;--shiki-dark:#8B949E">// Cómo: comprueba los pasos que da el código.</span></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">it</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'calls add for each line'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">function</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> () {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    $totals </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> Mockery</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">spy</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">TotalCalculator</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::class</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    (</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">new</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> Checkout</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">($totals))</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">total</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">([</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">1000</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">2000</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">]);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    $totals</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">shouldHaveReceived</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'add'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">twice</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">();</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#57606A;--shiki-dark:#8B949E">// Qué: comprueba el resultado.</span></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">it</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'returns the sum of the lines'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">function</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> () {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    $checkout </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> new</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> Checkout</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">new</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> TotalCalculator</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">    expect</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">($checkout</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">total</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">([</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">1000</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">2000</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">]))</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">toBe</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">3000</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">);</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">});</span></span></code></pre>
+<p>Ahora refactoriza <code>total()</code> para que sea <code>return array_sum($lines);</code>. El resultado es el mismo, pero el primer test falla, porque nunca se llama a <code>add</code>. El segundo test sigue pasando, y es el que te dice que el refactor es seguro. Ejecuté las dos versiones para comprobarlo. Por eso importa también la segunda regla: un agente que edita los tests con libertad puede ir aflojándolos hasta que pasen, haga lo que haga el código.</p>
+<h2 id="si-cuesta-probarlo-es-una-señal-sobre-el-diseño">Si cuesta probarlo, es una señal sobre el diseño</h2>
+<p>Sebastian Bergmann, creador de PHPUnit, da la misma lección desde el lado del diseño en su artículo <a href="https://phpunit.expert/articles/what-actually-makes-code-testable.html" rel="noopener noreferrer" target="_blank">What actually makes code testable?</a> (en inglés):</p>
+<blockquote>
+<p>If code is difficult to test, it is probably not well designed.</p>
+</blockquote>
+<p>En español: si un código es difícil de probar, probablemente no está bien diseñado (traducción mía).</p>
+<p>Su idea es que la facilidad de prueba es un objetivo de diseño desde el principio, y no algo que se añade después. Yo lo leo como una razón más para escribir primero los tests cuando un agente escribe el código. Un test escrito primero obliga al agente a producir código que se pueda probar. El código escrito primero y probado después puede ser difícil de probar.</p>
+<p>Si has dejado de escribir tests porque la IA hace el trabajo, aun así tienes que comprobar lo que escribió. En <a href="/posts/passing-tests-do-not-make-an-ai-built-app-safe/" target="_blank" rel="noopener">un artículo anterior</a> (en inglés) escribí sobre apps hechas con IA que daban datos privados a personas que nunca habían iniciado sesión, y sobre por qué unos tests que solo hacen las peticiones como propietario no lo detectarían.</p>
+<p>Una suite que comprueba lo que hace el código, y que el agente no puede reescribir, responde a más de esas preguntas. Pon la regla en tu <code>CLAUDE.md</code> hoy. Luego, tras el próximo cambio grande, ejecuta los tests de un proyecto antiguo y mira cuáles se ponen en rojo.</p>  </div> <!--
+            Tags, author bio, newsletter box, discussion link, and pager are
+            post metadata, not article body content. Readability
+            (Safari Reader, Firefox Reader View, and this site's own
+            reading-mode toggle) unconditionally strips every <aside>
+            element from whatever content it selects
+            (Readability.js's _grabArticle calls this._clean(articleContent,
+            "aside")), regardless of nesting depth or how that content
+            scores — unlike styling via class name, which only *penalises* a
+            node's score and doesn't guarantee removal. This used to be a
+            <div>, which Readability kept on shorter posts where the real
+            article text didn't outweigh this block's own paragraph density.
+            See docs/plans/reader-mode-boundary-leaks.md.
+        --> <aside class="endnote mt-12 pt-6 border-t-[3px] border-double border-rule ledger-measure"> <div class="post-tags flex flex-wrap gap-2 mb-7 font-mono text-xs"> <a href="/tag/ai/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#AI </a><a href="/tag/laravel/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#Laravel </a><a href="/tag/testing/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#Testing </a><a href="/tag/developer-tools/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#Developer Tools </a> </div> <div class="post-author flex items-center gap-3 mb-7"> <img src="/photo.jpg" alt="" class="w-11 h-11 rounded-full"> <div> <p class="font-sans font-semibold text-sm text-ink dark:text-white">Alberto Arena</p> <p class="text-sm text-muted">Senior Software Engineer</p> </div> </div> <div class="post-newsletter border border-rule px-5 py-5 mb-6" data-astro-transition-persist="newsletter-signup" data-astro-transition-scope="astro-x7c3hxqt-1"> <h2 class="text-base font-semibold text-ink dark:text-white mb-1">Liked this? Get the next one.</h2> <p class="text-sm text-ink-2 leading-relaxed mb-4">
+Practical notes on Laravel tooling and AI-assisted development, about once a month.
+                Join the list and I'll send you my
+<a href="/cheatsheets/spatie-event-sourcing/" class="text-accent underline">Spatie Event Sourcing cheat sheet</a>
+to start.
+</p> <form class="newsletter-form relative" data-account="2474575" data-form="191438151619708478" novalidate> <div class="flex flex-col min-[480px]:flex-row gap-3"> <label for="newsletter-email" class="sr-only">Email</label> <input id="newsletter-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-protonpass-ignore="true" class="flex-1 min-w-0 max-w-sm border border-rule bg-paper px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"> <!--
+      Honeypot: off-screen, not display:none (some bots skip hidden
+      fields but still fill in anything with a plausible name), inert to
+      a real visitor via aria-hidden + tabindex=-1 + autocomplete=off.
+    --> <div class="absolute w-px h-px -left-[9999px] overflow-hidden" aria-hidden="true"> <label for="newsletter-company">Leave this field empty</label> <input id="newsletter-company" type="text" name="company" tabindex="-1" autocomplete="off"> </div> <!--
+      bg-accent's dark-mode value (#5eb3ff, tuned for readable body text
+      and links) gives white button text only 2.24:1, failing AA — same
+      bug and same fix as CookieConsent's "Accept analytics" button
+      (commit cec304ac). --color-dark/--color-white-cloud aren't redefined
+      per theme, so this pairing stays a safe ~14:1 in both themes without
+      a dark: variant that could reintroduce the same bug.
+    --> <button type="submit" class="border border-dark bg-dark text-white-cloud font-mono text-sm uppercase tracking-wide px-5 py-2 whitespace-nowrap hover:bg-dark/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+Subscribe
+</button> </div> <p class="newsletter-status mt-2 font-mono text-xs min-h-[1em]" role="status" aria-live="polite"></p> <p class="mt-2 font-mono text-xs text-muted">
+Unsubscribe anytime. See the <a href="/pages/privacy-policy/" class="text-accent underline">privacy policy</a>.
+</p> </form> <script>
+  function mlSubscribeUrl(account, form) {
+    return 'https://assets.mailerlite.com/jsonp/' + encodeURIComponent(account) + '/forms/' + encodeURIComponent(form) + '/subscribe';
+  }
+
+  function setStatus(statusEl, text, kind) {
+    statusEl.textContent = text;
+    statusEl.classList.remove('text-muted', 'text-ok', 'text-red-700', 'dark:text-red-400');
+    if (kind === 'success') {
+      statusEl.classList.add('text-ok');
+    } else if (kind === 'error') {
+      statusEl.classList.add('text-red-700', 'dark:text-red-400');
+    } else {
+      statusEl.classList.add('text-muted');
+    }
+  }
+
+  async function handleNewsletterSubmit(event) {
+    event.preventDefault();
+    var form = event.currentTarget;
+    var emailInput = form.querySelector('input[name="email"]');
+    var honeypot = form.querySelector('input[name="company"]');
+    var button = form.querySelector('button[type="submit"]');
+    var status = form.querySelector('.newsletter-status');
+
+    // Bot filled the honeypot: drop silently, no error shown (don't tip it off).
+    if (honeypot.value) return;
+
+    var email = emailInput.value.trim();
+    if (!email) return;
+
+    button.disabled = true;
+    setStatus(status, 'Subscribing…', 'pending');
+
+    var body = new URLSearchParams();
+    body.set('fields[email]', email);
+    body.set('ml-submit', '1');
+    body.set('anticsrf', 'true');
+
+    try {
+      var res = await fetch(mlSubscribeUrl(form.dataset.account, form.dataset.form), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      });
+      var data = await res.json();
+      if (data && data.success) {
+        form.reset();
+        setStatus(status, "Thanks — you're on the list.", 'success');
+      } else {
+        var fieldErrors = data && data.errors && data.errors.fields;
+        var message = (fieldErrors && fieldErrors.email && fieldErrors.email[0]) || 'Something went wrong. Try again.';
+        setStatus(status, message, 'error');
+      }
+    } catch (err) {
+      setStatus(status, 'Network error — try again.', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function initNewsletterForms() {
+    var forms = document.querySelectorAll('.newsletter-form:not([data-ml-bound])');
+    forms.forEach(function (form) {
+      form.dataset.mlBound = '1';
+      form.addEventListener('submit', handleNewsletterSubmit);
+    });
+  }
+
+  // Same reasoning as the rest of this site's inline scripts: Astro's View
+  // Transitions swap doesn't re-execute a byte-identical inline script, so
+  // a form introduced by a client-side navigation needs an explicit
+  // astro:after-swap re-scan. Unlike the previous MailerLite embed, there's
+  // no external script load to race here — this form is interactive the
+  // instant its markup is in the DOM.
+  initNewsletterForms();
+  document.addEventListener('astro:after-swap', initNewsletterForms);
+</script> </div> <div class="discuss border-t border-rule-soft pt-4 mb-7 font-mono text-sm text-muted leading-relaxed"> ¿Has encontrado un error o no estás de acuerdo?  <a href="https://github.com/albertoarena/albertoarena.it/discussions" target="_blank" rel="noopener noreferrer" class="text-accent underline"> Abre una discusión en GitHub </a>  o  <a href="mailto:hello@albertoarena.it" class="text-accent underline"> envíame un correo </a>.
+</div> </aside> <!--
+            Left outside the <aside> above, and left off reading mode's
+            hide list in global.css: prev/next navigation stays useful even
+            in a focused read, unlike the bio/newsletter/discuss chrome.
+            It doesn't need <aside> treatment to stay out of Readability's
+            output either — "pager" already matches Readability's own
+            unlikelyCandidates regex (pagination|pager), so it's excluded
+            on its own.
+        -->  </article> </main> <footer class="site-footer border-t-[3px] border-double border-rule mt-20 py-8"> <div class="px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted"> <span>© 2026 Alberto Arena</span> <div class="flex flex-wrap items-center justify-center gap-4"> <a href="https://github.com/albertoarena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">GitHub</a> <span aria-hidden="true">·</span> <a href="https://x.com/alberto_arena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">X</a> <span aria-hidden="true">·</span> <a href="https://www.linkedin.com/in/alberto-arena-ba44a624/" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">LinkedIn</a> <span aria-hidden="true">·</span> <a href="/rss.xml" class="hover:text-accent transition-colors">RSS</a> <span aria-hidden="true">·</span> <a href="https://www.youtube.com/@AlbertoArenaDev" class="hover:text-accent transition-colors">YouTube</a> <span aria-hidden="true">·</span> <a href="/pages/privacy-policy/" class="hover:text-accent transition-colors">Privacy Policy</a> <span aria-hidden="true">·</span> <a href="/pages/credits/" class="hover:text-accent transition-colors">Credits</a> </div> </div> </footer> </div> <aside class="hidden min-[1180px]:flex flex-col gap-8 border-l border-rule px-5 py-9 sticky top-0 self-start h-screen overflow-y-auto"> <div> <h3 class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted mb-2.5"> En esta página </h3> <ul id="toc" class="font-mono text-xs leading-[1.55]"> <li> <a href="#la-revisión-no-ve-el-código-que-se-lee-bien" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="la-revisión-no-ve-el-código-que-se-lee-bien">La revisión no ve el código que se lee bien</a> </li><li> <a href="#escribe-el-test-primero-y-déjalo-por-escrito" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="escribe-el-test-primero-y-déjalo-por-escrito">Escribe el test primero y déjalo por escrito</a> </li><li> <a href="#nunca-dejes-que-el-agente-reescriba-el-test" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="nunca-dejes-que-el-agente-reescriba-el-test">Nunca dejes que el agente reescriba el test</a> </li><li> <a href="#prueba-lo-que-hace-el-código-no-cómo-lo-hace" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="prueba-lo-que-hace-el-código-no-cómo-lo-hace">Prueba lo que hace el código, no cómo lo hace</a> </li><li> <a href="#si-cuesta-probarlo-es-una-señal-sobre-el-diseño" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="si-cuesta-probarlo-es-una-señal-sobre-el-diseño">Si cuesta probarlo, es una señal sobre el diseño</a> </li> </ul> </div> <div class="border-t-[3px] border-double border-rule pt-6"> <h3 class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted mb-2.5"> <a href="/series/how-to-use-ai/" class="hover:text-accent">la serie Cómo usar la IA</a> </h3> <ul class="font-mono text-xs leading-[1.7]"> <li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">1</span> <a href="/posts/ai-hallucination-in-coding-agents/" class="text-ink-2 hover:text-accent">AI Code Hallucinations: When Your AI Writes Confident Nonsense</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">2</span> <a href="/posts/we-became-editors-in-chief/" class="text-ink-2 hover:text-accent">We Became Editors-in-Chief, and Nobody Trained Us</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">3</span> <a href="/posts/claude-code-auto-mode-still-needs-a-human/" class="text-ink-2 hover:text-accent">Claude Code Auto Mode: What Still Needs a Human</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">4</span> <a href="/posts/context-engineering-not-slop/" class="text-ink-2 hover:text-accent">Context Engineering: The Discipline That Keeps AI From Writing Slop</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">5</span> <a href="/posts/agent-teams-isolated-reviewer/" class="text-ink-2 hover:text-accent">Agent Teams: Why I Don&#39;t Let My Reviewer See My Reasoning</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">6</span> <a href="/posts/i-told-claude-not-to-sign-my-commits/" class="text-ink-2 hover:text-accent">I told Claude not to sign my commits. It signed 25 of them</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">7</span> <a href="/posts/the-effort-was-the-filter/" class="text-ink-2 hover:text-accent">The Effort Was the Filter</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">8</span> <a href="/posts/the-sound-of-silence/" class="text-ink-2 hover:text-accent">The Sound of Silence: What Your AI Agent Does Not Tell You</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">9</span> <a href="/posts/what-i-learned-from-my-first-claude-code-cloud-sessions/" class="text-ink-2 hover:text-accent">What I Learned From My First Claude Code Cloud Sessions</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">10</span> <a href="/posts/passing-tests-do-not-make-an-ai-built-app-safe/" class="text-ink-2 hover:text-accent">Passing tests do not make an AI-built app safe</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">11</span> <span class="text-accent font-semibold">Por qué sigo escribiendo primero los tests en Laravel aunque la IA escriba el código</span> </li> </ul> </div> </aside> </div> <button id="reading-mode-toggle" type="button" aria-pressed="false" class="fixed right-4 z-50 border border-rule bg-paper px-4 py-2 font-mono text-sm text-accent shadow-lg transition-colors hover:border-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 motion-reduce:transition-none" style="bottom: calc(1rem + env(safe-area-inset-bottom));">
+Reading mode
+</button> <script type="module">const i="reading-mode";function n(){const t=document.documentElement.toggleAttribute("data-reading");localStorage.setItem(i,t?"1":"0"),o()}function o(){const e=document.getElementById("reading-mode-toggle");if(!e)return;const t=document.documentElement.hasAttribute("data-reading");e.setAttribute("aria-pressed",String(t)),e.textContent=t?"Exit reading mode":"Reading mode"}function d(){const e=document.getElementById("reading-mode-toggle");e&&(e.removeEventListener("click",n),e.addEventListener("click",n),o())}d();document.addEventListener("astro:after-swap",d);</script> <div id="cookie-consent" class="fixed bottom-0 left-0 right-0 z-50 p-4 bg-paper border-t border-rule shadow-lg" role="dialog" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description"> <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"> <div class="text-sm text-ink dark:text-white"> <p id="cookie-consent-title" class="font-semibold mb-1">We use cookies</p> <p id="cookie-consent-description" class="text-ink-2">
+We use analytics cookies to understand how you use this site and improve your experience.
+        No advertising or profiling cookies are used.
+<a href="/pages/privacy-policy/" class="underline hover:text-accent transition-colors ml-1">Privacy Policy</a> </p> </div> <div class="flex gap-3 flex-shrink-0"> <button id="decline-cookies" class="px-4 py-2 text-sm text-muted hover:text-ink dark:hover:text-white transition-colors" aria-label="Decline analytics cookies">
+Decline
+</button> <!--
+        bg-accent's dark-mode value (#5eb3ff, tuned for readable body text
+        and links) gives white text only 2.24:1 here, failing AA
+        (tests/accessibility.test.ts, caught 2026-10-06). --color-dark and
+        --color-white-cloud are deliberately NOT redefined per theme (same
+        reasoning as --color-code-label in global.css), so this pairing
+        stays a safe ~14:1 in both themes instead of needing a dark:
+        variant that could reintroduce the same bug.
+      --> <button id="accept-cookies" class="px-4 py-2 text-sm bg-dark text-white-cloud hover:bg-dark/90 transition-colors" aria-label="Accept analytics cookies">
+Accept analytics
+</button> </div> </div> </div> <script>
+  // The GTM script tag itself is not created until __loadGTM runs (defined
+  // in BaseLayout.astro's head script), so accepting here is the first
+  // moment anything is fetched from Google.
+  function initCookieConsent() {
+    const consent = localStorage.getItem('cookieConsent');
+    const banner = document.getElementById('cookie-consent');
+
+    // A tag already loaded cannot be unloaded, so withdrawal reloads the
+    // page: consent goes back to unset, __loadGTM is not called on the next
+    // load, and the banner returns. Registered before the branch below,
+    // because the only people who need it are the ones who have already
+    // answered.
+    document.querySelector('[data-consent-reset]')?.addEventListener('click', () => {
+      window.gtag?.('consent', 'update', { analytics_storage: 'denied' });
+      localStorage.removeItem('cookieConsent');
+      location.reload();
+    });
+
+    if (consent) {
+      banner?.remove();
+      return;
+    }
+
+    document.getElementById('accept-cookies')?.addEventListener('click', () => {
+      localStorage.setItem('cookieConsent', 'accepted');
+      window.__loadGTM?.();
+      banner?.remove();
+    });
+
+    document.getElementById('decline-cookies')?.addEventListener('click', () => {
+      localStorage.setItem('cookieConsent', 'declined');
+      banner?.remove();
+    });
+  }
+
+  initCookieConsent();
+  document.addEventListener('astro:after-swap', initCookieConsent);
+</script>  </body></html> <script type="module">let a;function d(){a&&(window.removeEventListener("scroll",a),a=void 0);const t=Array.from(document.querySelectorAll("#toc a[data-target]")),r=t.map(e=>document.getElementById(e.dataset.target)).filter(e=>!!e);if(!r.length)return;const c=()=>window.innerHeight*.2;function l(){const e=c();let n=r[0].id;for(const o of r)if(o.getBoundingClientRect().top<=e)n=o.id;else break;t.forEach(o=>{o.classList.toggle("toc-active",o.dataset.target===n)})}let i=!1;a=()=>{i||(i=!0,requestAnimationFrame(()=>{i=!1,l()}))},window.addEventListener("scroll",a,{passive:!0}),l()}d();document.addEventListener("astro:after-swap",d);let s;function u(){s&&(document.removeEventListener("keydown",s),s=void 0);let t=document.getElementById("lightbox-overlay"),r=null;function c(){t.classList.remove("is-open"),document.body.classList.remove("lightbox-locked"),r?.focus()}t||(t=document.createElement("div"),t.id="lightbox-overlay",t.setAttribute("role","dialog"),t.setAttribute("aria-modal","true"),t.setAttribute("aria-label","Enlarged image"),t.innerHTML='<button type="button" class="lightbox-close" aria-label="Close">&times;</button><img alt="" />',document.body.appendChild(t),t.addEventListener("click",e=>{const n=e.target;(n===t||n.closest(".lightbox-close"))&&c()}));const l=t.querySelector("img"),i=t.querySelector(".lightbox-close");s=e=>{e.key==="Escape"&&t.classList.contains("is-open")&&c()},document.addEventListener("keydown",s),document.querySelectorAll(".prose img").forEach(e=>{if(e.dataset.lightboxBound)return;e.dataset.lightboxBound="true",e.tabIndex=0,e.setAttribute("role","button"),e.setAttribute("aria-label",`Enlarge image: ${e.alt||"screenshot"}`);function n(){l&&(l.src=e.currentSrc||e.src,l.alt=e.alt,r=e,t.classList.add("is-open"),document.body.classList.add("lightbox-locked"),i?.focus())}e.addEventListener("click",n),e.addEventListener("keydown",o=>{(o.key==="Enter"||o.key===" ")&&(o.preventDefault(),n())})})}u();document.addEventListener("astro:after-swap",u);</script>

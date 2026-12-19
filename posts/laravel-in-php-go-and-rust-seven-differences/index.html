@@ -1,0 +1,626 @@
+<!DOCTYPE html><html lang="en" class="light"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/x-icon" href="/favicon.ico"><link rel="canonical" href="https://albertoarena.it/posts/laravel-in-php-go-and-rust-seven-differences/"><link rel="alternate" hreflang="en" href="https://albertoarena.it/posts/laravel-in-php-go-and-rust-seven-differences/"><link rel="alternate" hreflang="it" href="https://albertoarena.it/posts/laravel-in-php-go-and-rust-seven-differences/it/"><link rel="alternate" hreflang="x-default" href="https://albertoarena.it/posts/laravel-in-php-go-and-rust-seven-differences/"><link rel="sitemap" href="/sitemap-index.xml"><link rel="alternate" type="application/rss+xml" title="A blog by Alberto Arena" href="/rss.xml"><!-- Preload the body serif and the mono weight actually used at first paint --><link rel="preload" as="font" type="font/woff2" href="/_astro/source-serif-4-latin-wght-normal.DMe4EKeb.woff2" crossorigin="anonymous"><link rel="preload" as="font" type="font/woff2" href="/_astro/ibm-plex-mono-latin-400-normal.B6RhGwqP.woff2" crossorigin="anonymous"><title>Laravel in PHP, Go and Rust: seven differences a PHP developer will notice</title><meta name="description" content="Laravel now comes in PHP, Go and Rust. I ran the same small checks on Go and Rust. Here are seven differences, with what each one means if you have to choose."><meta name="author" content="Alberto Arena"><!-- Open Graph / Facebook --><meta property="og:type" content="article"><meta name="fediverse:creator" content="@albertoarena@phpc.social"><meta property="og:url" content="https://albertoarena.it/posts/laravel-in-php-go-and-rust-seven-differences/"><meta property="og:title" content="Laravel in PHP, Go and Rust: seven differences a PHP developer will notice"><meta property="og:description" content="Laravel now comes in PHP, Go and Rust. I ran the same small checks on Go and Rust. Here are seven differences, with what each one means if you have to choose."><meta property="og:image" content="https://albertoarena.it/images/posts/laravel-in-php-go-and-rust-seven-differences/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Three bicycles in white, navy and mint lying on dark sand, seen from above"><meta property="og:site_name" content="A blog by Alberto Arena"><meta property="og:locale" content="en_US"><!-- Twitter --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://albertoarena.it/posts/laravel-in-php-go-and-rust-seven-differences/"><meta name="twitter:title" content="Laravel in PHP, Go and Rust: seven differences a PHP developer will notice"><meta name="twitter:description" content="Laravel now comes in PHP, Go and Rust. I ran the same small checks on Go and Rust. Here are seven differences, with what each one means if you have to choose."><meta name="twitter:image" content="https://albertoarena.it/images/posts/laravel-in-php-go-and-rust-seven-differences/cover.jpg"><meta name="twitter:image:alt" content="Three bicycles in white, navy and mint lying on dark sand, seen from above"><meta name="twitter:creator" content="@alberto_arena"><!-- Structured data --><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://albertoarena.it/#person","name":"Alberto Arena","url":"https://albertoarena.it/pages/about/","image":"https://albertoarena.it/photo.jpg","jobTitle":"Senior Software Engineer","sameAs":["https://x.com/alberto_arena","https://www.linkedin.com/in/alberto-arena-ba44a624/","https://github.com/albertoarena","https://www.youtube.com/@AlbertoArenaDev","https://dev-null.sh/@albertoarena"]},{"@type":"WebSite","@id":"https://albertoarena.it/#website","name":"A blog by Alberto Arena","url":"https://albertoarena.it","publisher":{"@id":"https://albertoarena.it/#person"}}]}</script><!-- Theme color, kept in sync with the --accent token per theme --><meta name="theme-color" content="#0b5fd0"><!-- Theme script (prevent flash) --><script>
+      const THEME_COLOR = { light: '#0b5fd0', dark: '#5eb3ff' };
+
+      function setThemeColorMeta(theme) {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', THEME_COLOR[theme]);
+      }
+
+      function applyTheme() {
+        const theme = (() => {
+          if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+            return localStorage.getItem('theme');
+          }
+          if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            return 'dark';
+          }
+          return 'light';
+        })();
+
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.classList.remove('light');
+        } else {
+          document.documentElement.classList.add('light');
+          document.documentElement.classList.remove('dark');
+        }
+        setThemeColorMeta(theme);
+      }
+
+      // Apply theme immediately
+      applyTheme();
+
+      // Re-apply after View Transitions swap
+      document.addEventListener('astro:after-swap', applyTheme);
+
+      // Also handle before swap to prevent flash
+      document.addEventListener('astro:before-swap', (event) => {
+        const theme = localStorage.getItem('theme') ||
+          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        event.newDocument.documentElement.classList.toggle('dark', theme === 'dark');
+        event.newDocument.documentElement.classList.toggle('light', theme === 'light');
+      });
+
+      // Reflect an in-page toggle click immediately, no swap involved
+      document.addEventListener('theme-changed', (event) => setThemeColorMeta(event.detail.theme));
+    </script><!-- Reading mode script (prevent flash, post pages only) --><script>
+      function applyReadingMode() {
+        const onPost = location.pathname.startsWith('/posts/');
+        if (onPost && localStorage.getItem('reading-mode') === '1') {
+          document.documentElement.setAttribute('data-reading', '');
+        } else {
+          document.documentElement.removeAttribute('data-reading');
+        }
+      }
+
+      // Apply immediately
+      applyReadingMode();
+
+      // Re-apply after View Transitions swap
+      document.addEventListener('astro:after-swap', applyReadingMode);
+
+      // Also handle before swap to prevent flash
+      document.addEventListener('astro:before-swap', (event) => {
+        const onPost = event.to.pathname.startsWith('/posts/');
+        const on = onPost && localStorage.getItem('reading-mode') === '1';
+        event.newDocument.documentElement.toggleAttribute('data-reading', on);
+      });
+    </script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B1s6EZz0.js"></script><!--
+      Google Consent Mode v2 defaults, plus the GTM loader itself.
+      Nothing is fetched from Google until __loadGTM runs, which happens only
+      on an "Accept" click (CookieConsent.astro) or, for a returning visitor,
+      once here below when prior consent is read back from storage. Consent
+      Mode alone would suppress the cookie while still loading the tag; this
+      withholds the request too, which is what the privacy policy promises.
+    --><script>(function(){const gtmId = "GTM-PDQBJBL3";
+
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ dataLayer.push(arguments); }
+      // define:vars wraps this whole script in an IIFE, so gtag is not
+      // global by default — CookieConsent.astro's withdrawal control needs
+      // to reach it from outside this closure.
+      window.gtag = gtag;
+
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+
+      window.__loadGTM = function() {
+        if (!gtmId || window._gtmLoaded) return;
+        window._gtmLoaded = true;
+
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+
+        (function(w,d,s,l,i){
+          w[l]=w[l]||[];
+          w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'});
+          var f=d.getElementsByTagName(s)[0],
+              j=d.createElement(s), dl=l!='dataLayer'?'&l='+l:'';
+          j.async=true;
+          j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+          f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer',gtmId);
+
+        // Push page_view on each SPA navigation (View Transitions) — registered once
+        document.addEventListener('astro:after-swap', function() {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({
+            event: 'page_view',
+            page_location: window.location.href,
+            page_path: window.location.pathname,
+            page_title: document.title,
+          });
+        });
+      };
+
+      if (localStorage.getItem('cookieConsent') === 'accepted') {
+        window.__loadGTM();
+      }
+    })();</script><link rel="stylesheet" href="/_astro/index.COKqcsQk.css">
+<style>@keyframes astroFadeInOut{0%{opacity:1}to{opacity:0}}@keyframes astroFadeIn{0%{opacity:0;mix-blend-mode:plus-lighter}to{opacity:1;mix-blend-mode:plus-lighter}}@keyframes astroFadeOut{0%{opacity:1;mix-blend-mode:plus-lighter}to{opacity:0;mix-blend-mode:plus-lighter}}@keyframes astroSlideFromRight{0%{transform:translate(100%)}}@keyframes astroSlideFromLeft{0%{transform:translate(-100%)}}@keyframes astroSlideToRight{to{transform:translate(100%)}}@keyframes astroSlideToLeft{to{transform:translate(-100%)}}@media(prefers-reduced-motion){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}[data-astro-transition-scope]{animation:none!important}}
+</style><style>[data-astro-transition-scope="astro-x7c3hxqt-1"] { view-transition-name: newsletter-signup; }@layer astro { ::view-transition-old(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(newsletter-signup) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-x7c3hxqt-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-x7c3hxqt-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head> <body class="min-h-screen"> <a href="#main-content" class="skip-to-content">Skip to content</a>   <div class="post-shell min-[900px]:grid min-[900px]:grid-cols-[14rem_minmax(0,1fr)] min-[1180px]:grid-cols-[14rem_minmax(0,1fr)_15rem]"> <aside class="relative border-b min-[900px]:border-b-0 min-[900px]:border-r border-rule
+    flex flex-row min-[900px]:flex-col flex-wrap min-[900px]:flex-nowrap
+    items-start gap-x-7 gap-y-3 min-[900px]:gap-y-6
+    px-5 py-5 min-[900px]:pl-5 min-[900px]:pr-6 min-[900px]:pt-9 min-[900px]:pb-8
+    min-[900px]:sticky min-[900px]:top-0 min-[900px]:self-start
+    min-[900px]:h-screen min-[900px]:w-56 min-[900px]:shrink-0
+    print:hidden"> <div class="rail-ticks hidden min-[900px]:block absolute left-0 top-0 bottom-0 w-1.5" aria-hidden="true"></div> <div class="w-full min-[900px]:w-auto min-[900px]:border-b-[3px] min-[900px]:border-double min-[900px]:border-rule min-[900px]:pb-2.5"> <a href="/" class="font-sans font-semibold text-base leading-tight tracking-tight text-ink dark:text-white hover:text-accent transition-colors"> Alberto Arena </a> <div class="font-mono text-[0.6875rem] uppercase tracking-[0.11em] text-muted mt-1.5"> Senior Software Engineer </div> </div> <nav class="flex flex-row min-[900px]:flex-col flex-wrap gap-x-4 gap-y-0.5 items-baseline min-[900px]:items-stretch" aria-label="Reading"> <div class="hidden min-[900px]:block font-mono text-xs uppercase tracking-[0.16em] text-muted/75 mb-1" aria-hidden="true"> read </div> <a href="/writing/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>writing </a><a href="/series/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>series </a><a href="/cheatsheets/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>cheatsheets </a> </nav><nav class="flex flex-row min-[900px]:flex-col flex-wrap gap-x-4 gap-y-0.5 items-baseline min-[900px]:items-stretch" aria-label="Projects"> <div class="hidden min-[900px]:block font-mono text-xs uppercase tracking-[0.16em] text-muted/75 mb-1" aria-hidden="true"> build </div> <a href="https://trussphp.com/?utm_source=albertoarena.it&utm_medium=referral&utm_campaign=site-nav" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>truss </a><a href="https://cogway.dev/?utm_source=albertoarena.it&utm_medium=referral&utm_campaign=site-nav" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>cogway </a><a href="https://sudoplay.dev/?utm_source=albertoarena.it&utm_medium=referral&utm_campaign=site-nav" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>sudoplay </a><a href="https://sudohire.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>sudohire </a><a href="https://phplives.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>phplives </a><a href="https://sudotuesday.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>sudotuesday </a><a href="/projects/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>projects </a><a href="https://www.youtube.com/@AlbertoArenaDev" target="_blank" rel="noopener noreferrer" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>videos </a> </nav><nav class="flex flex-row min-[900px]:flex-col flex-wrap gap-x-4 gap-y-0.5 items-baseline min-[900px]:items-stretch" aria-label="Work with me"> <div class="hidden min-[900px]:block font-mono text-xs uppercase tracking-[0.16em] text-muted/75 mb-1" aria-hidden="true"> work </div> <a href="/pages/consulting/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>consulting </a><a href="/subscribe/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>subscribe </a><a href="/pages/about/" class="font-mono text-[0.8125rem] py-[0.18rem] flex gap-[0.5ch] transition-colors text-ink-2 dark:text-ink-2 hover:text-accent"> <span class="text-muted" aria-hidden="true">/</span>about </a> </nav> <div class="w-full min-[900px]:w-auto min-[900px]:mt-auto font-mono text-[0.6875rem] leading-relaxed text-muted flex flex-col gap-1"> <span>Sicily, Italy</span> <span class="flex items-center gap-1.5 mb-1.5"> <span class="inline-block w-[0.45rem] h-[0.45rem] rounded-full bg-ok shrink-0" aria-hidden="true"></span>
+Open to work from November
+</span> <span class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-rule pt-1.5"> <a href="https://github.com/albertoarena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">GitHub</a> <a href="https://x.com/alberto_arena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">X</a> <a href="https://www.linkedin.com/in/alberto-arena-ba44a624/" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">LinkedIn</a> <a href="https://dev-null.sh/@albertoarena" target="_blank" rel="me noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">dev-null</a> <a href="https://phpc.social/@albertoarena" target="_blank" rel="me noopener noreferrer" class="hover:text-accent transition-colors whitespace-nowrap">Mastodon</a> </span>  </div> </aside> <div class="post-shell-main min-w-0 min-[900px]:col-start-2"> <div class="flex justify-end px-6 pt-6 min-[900px]:px-8 min-[900px]:pt-8"> <button data-theme-toggle type="button" class="p-2 text-muted hover:text-accent transition-colors focus:outline-none focus:ring-2 focus:ring-accent" aria-label="Toggle dark mode"> <!-- Sun icon (shown in dark mode to switch to light) --> <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path> </svg> <!-- Moon icon (shown in light mode to switch to dark) --> <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path> </svg> </button> <script type="module">function t(){const e=document.documentElement.classList.contains("dark"),c=e?"light":"dark";e?(document.documentElement.classList.remove("dark"),document.documentElement.classList.add("light"),localStorage.setItem("theme","light")):(document.documentElement.classList.add("dark"),document.documentElement.classList.remove("light"),localStorage.setItem("theme","dark")),document.dispatchEvent(new CustomEvent("theme-changed",{detail:{theme:c}}))}function n(){document.querySelectorAll("[data-theme-toggle]").forEach(e=>{e.removeEventListener("click",t),e.addEventListener("click",t)})}n();document.addEventListener("astro:after-swap",n);</script> </div> <main id="main-content" class="px-6 pb-12 min-[900px]:px-8 min-[900px]:pb-16"> <article class="post-content"> <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Laravel in PHP, Go and Rust: seven differences a PHP developer will notice","description":"Laravel now comes in PHP, Go and Rust. I ran the same small checks on Go and Rust. Here are seven differences, with what each one means if you have to choose.","image":"https://albertoarena.it/images/posts/laravel-in-php-go-and-rust-seven-differences/cover.jpg","datePublished":"2026-12-14T07:30:00.000Z","author":{"@id":"https://albertoarena.it/#person"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://albertoarena.it/posts/laravel-in-php-go-and-rust-seven-differences/"}}</script> <header class="mb-8 ledger-measure"> <p class="eyebrow font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-accent mb-3"> Laravel </p> <h1 class="font-sans text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[1.15] tracking-[-0.025em] font-[660] mb-4 max-w-[26ch] text-ink dark:text-white"> Laravel in PHP, Go and Rust: seven differences a PHP developer will notice </h1> <p class="standfirst text-lg text-ink-2 mb-6 max-w-[60ch]"> Laravel now comes in PHP, Go and Rust. I ran the same small checks on Go and Rust. Here are seven differences, with what each one means if you have to choose. </p> <div class="meta font-mono text-xs text-muted flex flex-wrap items-center gap-x-4 gap-y-1 border-t-[3px] border-double border-b-[3px] border-rule py-3"> <time datetime="2026-12-14T07:30:00.000Z">December 14, 2026</time> <span>12 min read</span> <span class="font-mono"> <a href="/posts/laravel-in-php-go-and-rust-seven-differences/" aria-current="page" class="text-ink dark:text-white font-semibold">EN</a> <span class="text-muted"> &middot; </span><a href="/posts/laravel-in-php-go-and-rust-seven-differences/it/" class="text-accent hover:underline">IT</a>  </span> <span>4th in the Laravel beyond PHP series</span>  </div> </header>  <figure class="mb-10"> <img src="/images/posts/laravel-in-php-go-and-rust-seven-differences/cover.jpg" alt="Three bicycles in white, navy and mint lying on dark sand, seen from above" width="1200" height="628" loading="eager" fetchpriority="high" class="w-full aspect-[1.91/1] object-cover border border-rule"> </figure> <details class="toc-mobile min-[1180px]:hidden mb-8 border border-rule px-4 py-3 not-prose"> <summary class="font-mono text-xs uppercase tracking-[0.1em] text-muted cursor-pointer"> On this page </summary> <ul class="toc-list mt-3 font-mono text-sm leading-relaxed"> <li> <a href="#1-errors" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">1. Errors</a> </li><li> <a href="#2-a-relation-you-did-not-load" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">2. A relation you did not load</a> </li><li> <a href="#3-migrations" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">3. Migrations</a> </li><li> <a href="#4-validation" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">4. Validation</a> </li><li> <a href="#5-deployment" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">5. Deployment</a> </li><li> <a href="#6-generators" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">6. Generators</a> </li><li> <a href="#7-dependency-injection" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">7. Dependency injection</a> </li><li> <a href="#what-stays-the-same" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">What stays the same</a> </li><li> <a href="#how-i-would-choose" class="block py-[0.25rem] pl-3 border-l-2 border-rule-soft text-ink-2 hover:text-ink hover:border-muted transition-colors">How I would choose</a> </li> </ul> </details> <details class="series-mobile min-[1180px]:hidden mb-8 border border-rule px-4 py-3 not-prose"> <summary class="font-mono text-xs uppercase tracking-[0.1em] text-muted cursor-pointer"> Laravel beyond PHP series </summary> <ul class="mt-3 font-mono text-sm leading-relaxed"> <li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">1</span> <a href="/posts/what-laravel-rust-means-for-a-php-developer/" class="text-ink-2 hover:text-accent">What Laravel Rust means for a PHP developer</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">2</span> <a href="/posts/five-questions-rust-asks-that-php-never-did/" class="text-ink-2 hover:text-accent">Five questions Rust asks that PHP never did</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">3</span> <a href="/posts/the-rust-i-thought-i-understood/" class="text-ink-2 hover:text-accent">The Rust I thought I understood</a> </li><li class="flex items-baseline py-[0.25rem]"> <span class="ledger-idx">4</span> <span class="text-accent font-semibold">Laravel in PHP, Go and Rust: seven differences a PHP developer will notice</span> </li> </ul> <a href="/series/laravel-beyond-php/" class="block mt-3 pt-3 border-t border-rule-soft font-mono text-sm text-accent hover:underline"> View series &rarr;
+</a> </details> <!-- Prose body at reading measure --> <div class="prose dark:prose-invert ledger-measure">  <p>Laravel now comes in three languages. In the first three articles of this series I wrote about Rust only, and Go was a single update note. The obvious question is which one to choose.</p>
+<p>I cannot answer that for you. I can show what a PHP developer meets in each one. The Go and Rust examples come from the official docs and the starter apps. The results I describe, such as errors and 500 responses, come from runs in throwaway copies of the starters with a scratch database. The versions are Laravel for Go (<code>go.laravel.com</code>) v0.3.0 and Laravel for Rust (<code>laravel-rust</code>) 0.3.0. Both docs say the projects are in beta and that releases before 1.0 may include breaking changes. Check the current version before you rely on any line here.</p>
+<p>The code is trimmed to fit. Where I changed it, a comment says so. The PHP code is from Laravel 13 and the Breeze starter kit.</p>
+<p>I chose seven differences. I left out templates, and I look at the container only where it matters for dependency injection.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Topic</th>
+<th>Laravel PHP</th>
+<th>Laravel Go</th>
+<th>Laravel Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Errors</td>
+<td>Exceptions</td>
+<td>Returned <code>err</code></td>
+<td><code>Result</code> and <code>?</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>A relation not loaded</td>
+<td>Lazy loads, no warning</td>
+<td>Panic or silent empty list</td>
+<td>Panic with a clear message</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Migrations</td>
+<td><code>up()</code> and <code>down()</code></td>
+<td>Forward only</td>
+<td>Forward only</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Validation</td>
+<td>Checked at run time</td>
+<td>Fields checked at compile time</td>
+<td>Fields and “who may submit” checked at compile time</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Deployment</td>
+<td>A PHP runtime</td>
+<td>One binary</td>
+<td>One binary, plus a views folder</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Generators</td>
+<td>Many <code>make:</code> commands</td>
+<td>Three</td>
+<td>One</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Dependency injection</td>
+<td>Auto-wired container</td>
+<td>A <code>Services</code> struct</td>
+<td>A container</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-errors">1. Errors</h2>
+<p>In PHP, an error is an exception. This is <code>store()</code> from the Breeze starter kit. It has no <code>try</code> and no <code>catch</code>. If something fails, the exception goes up and the framework turns it into a response.</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="php"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> function</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> store</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">Request</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $request)</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> RedirectResponse</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">{</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    $request</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">validate</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">([</span></span>
+<span class="line"><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">        'name'</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> =></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> [</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'required'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'string'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'max:255'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">],</span></span>
+<span class="line"><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">        'email'</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> =></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> [</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'required'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'string'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'lowercase'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'email'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'max:255'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'unique:'</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">User</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::class</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">],</span></span>
+<span class="line"><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">        'password'</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> =></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> [</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'required'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'confirmed'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">Rules\Password</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">defaults</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">()],</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    ]);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    $user </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> User</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">create</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">([</span></span>
+<span class="line"><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">        'name'</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> =></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $request</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">name,</span></span>
+<span class="line"><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">        'email'</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> =></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $request</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">email,</span></span>
+<span class="line"><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">        'password'</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> =></span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> Hash</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">make</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">($request</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">password),</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    ]);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">    event</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">new</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> Registered</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">($user));</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">    Auth</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">login</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">($user);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#57606A;--shiki-dark:#8B949E">    // ...</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>In Go, an error is a value that a function returns. This is the sign-up handler from the Go docs. It has four <code>if err != nil</code> checks.</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">func</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> Store</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">r</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> *</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">web</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Request</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">*</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">web</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Response</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	form, err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:=</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> r.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Validate</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">[</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">SignUp</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">]()</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">	if</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">!=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> nil</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">		return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> web.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Fail</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(err)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	hashed, err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:=</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> hash.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Make</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(r, form.Password)</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">	if</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">!=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> nil</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">		return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> web.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Fail</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(err)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	user </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:=</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> models</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">User</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">{Name: form.Name, Email: form.Email, Password: hashed}</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">	if</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:=</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> model.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Create</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(r, </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">&#x26;</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">user); err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">!=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> nil</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">		return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> web.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Fail</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(err)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">	if</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:=</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> auth.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Login</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(r, </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">&#x26;</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">user, </span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">false</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">); err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">!=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> nil</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">		return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> web.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Fail</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(err)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">	return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> web.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">RedirectRoute</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"dashboard"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>In Rust, a function returns a <code>laravel::Result</code>, and you write <code>?</code> after a call to pass the error up. This is the sign-up handler from the Rust docs. It has two <code>?</code>.</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">pub</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> async</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> fn</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> sign_up</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    auth</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> Auth</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">&#x3C;</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">User</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">>,</span></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">    Valid</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(form)</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> Valid</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">&#x3C;</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">SignUp</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">>,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> laravel</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Result</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">&#x3C;</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Redirect</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    let</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> user </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> create!</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">User</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        name</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> &#x26;</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">form</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">name,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        email</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> &#x26;</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">form</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">email,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        password</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> &#x26;</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">form</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">password,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    })</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    .await?</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    auth</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">login</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">&#x26;</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">user)</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.await?</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#953800;--shiki-dark:#FFA657">    Ok</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">redirect!</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">dashboard</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">show))</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>The validation is not one of the two <code>?</code>. It runs before the handler, in <code>Valid&#x3C;SignUp></code>, so a failed form never reaches your code. Each call that can fail inside the handler has a <code>?</code>.</p>
+<p>What happens when you forget one? In Go, I dropped the error from the insert. The code passed <code>go build</code> and <code>go vet</code>. In my test handler, a duplicate email then returned 200 and <code>{"ok":true}</code>.</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="--shiki-light:#57606A;--shiki-dark:#8B949E">// my edit: the error from model.Create is dropped</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">model.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Create</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(r, </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">&#x26;</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">user)</span></span></code></pre>
+<p>In Rust, the same mistake gave an <code>unused Result</code> warning. The code still built, and the request still returned 200.</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="--shiki-light:#57606A;--shiki-dark:#8B949E">// my edit: the `?` after `.await` is removed</span></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">create!</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">User</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> { </span><span style="--shiki-light:#57606A;--shiki-dark:#8B949E">/* ... */</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> })</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.await</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">;</span></span></code></pre>
+<p>So Rust warns and Go stays silent. Neither one stops the build. Treat the Rust warning as an error in your CI. In Go, neither <code>go build</code> nor <code>go vet</code> will tell you. golangci-lint will: its default checks include errcheck, and it flagged the dropped <code>model.Create</code> error in my test handler. Run it in your CI, or catch the mistake in code review.</p>
+<h2 id="2-a-relation-you-did-not-load">2. A relation you did not load</h2>
+<p>Take 25 posts, each with an author. In PHP, you list the posts and print the author of each:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="php"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">foreach</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> (</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">Post</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">all</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">() </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">as</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $post) {</span></span>
+<span class="line"><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">    echo</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $post</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">user</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">name;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>Laravel loads each author lazily. It works. It also ran 26 queries, and nothing warned me. That figure is the default of a new app, because <code>preventLazyLoading</code> is off. I measured it on laravel/framework v13.45.0. The fix is one call, <code>Post::with('user')->get()</code>, but you have to know you need it.</p>
+<p>In Go and Rust, a relation is a field of the model, and the framework never loads it behind your back. In Go, the field has a <code>model</code> tag:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">type</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> Post</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> struct</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	ID     </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">int64</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">  `json:"id"`</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	UserID </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">int64</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">  `json:"user_id"`</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	Title  </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">string</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> `json:"title"`</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	User     </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">*</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">User</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">     `json:"user,omitzero" model:"belongs_to"`</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	Comments []</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Comment</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> `json:"comments,omitzero" model:"has_many"`</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>You load the relation with <code>With("user")</code>:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">posts, err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:=</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> model.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Query</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">[</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">models</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Post</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">]().</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">With</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"user"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">).</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Latest</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"created_at"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">).</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Get</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(r)</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">if</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">!=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> nil</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">	return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> web.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Fail</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(err)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">for</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> _, post </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:=</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> range</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> posts {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	fmt.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Println</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(post.Title, </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"by"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, post.User.Name)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>Without the <code>With("user")</code>, an unloaded <code>belongs_to</code> is <code>nil</code>, and <code>post.User.Name</code> is a panic and a 500. An unloaded <code>has_many</code> is a <code>nil</code> slice, so you get an empty list and no error. That second case is the one I would worry about, because the page looks fine and the data is missing.</p>
+<p>In Rust, the model uses attributes, and you load the relations with <code>with</code>:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">#[belongs_to]</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">pub</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> user</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> BelongsTo</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">&#x3C;</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">User</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">>,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">#[has_many]</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">pub</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> comments</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> HasMany</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">&#x3C;</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Comment</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">>,</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#57606A;--shiki-dark:#8B949E">// in the handler</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">let</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> post </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> Post</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">query</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">()</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    .</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">with</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">((</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Post</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">user, </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Post</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">comments))</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    .</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">find_or_fail</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(id)</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    .await?</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">;</span></span></code></pre>
+<p>If you forget it, Rust also panics and returns a 500, but the message names the fix: “Post::user isn’t loaded; add <code>.with(Post::user)</code> to the query”. If you do not want a panic, <code>try_loaded()</code> returns <code>None</code>.</p>
+<h2 id="3-migrations">3. Migrations</h2>
+<p>A PHP migration has two methods. <code>up()</code> changes the database, and <code>down()</code> undoes it. That is what makes <code>php artisan migrate:rollback</code> possible.</p>
+<p>A Go migration is one function. In the starter app it is <code>createUsersTable</code>, and it calls <code>schema.Create(...)</code> with a table definition. A Rust migration is also one function, <code>migrate(tx)</code>, and it receives a transaction. Neither has a counterpart to <code>down()</code>.</p>
+<p>Both have three migration commands: <code>migrate</code>, <code>migrate:fresh</code> and <code>migrate:status</code>. I ran <code>migrate:rollback</code> in both, and both answered “unknown command”. So the way back from a bad migration is a new migration that undoes it, or a fresh database in development.</p>
+<h2 id="4-validation">4. Validation</h2>
+<p>In PHP, you call <code>$request->validate([...])</code> or write a FormRequest. The rules are strings in an array. If you misspell a field name, you find out when you run the code.</p>
+<p>In Go, you write a struct with a <code>Rules()</code> method. The rules point at the struct fields, not at strings:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">type</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> StorePost</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> struct</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	Title </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">string</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> `json:"title"`</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	Body  </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">string</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> `json:"body"`</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">func</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> (</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">f </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">*</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">StorePost</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) </span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Rules</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">() </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">validation</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Rules</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">	return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> validation.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">For</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(f,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">		rule.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Field</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">&#x26;</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">f.Title, rule.Required, rule.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Max</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">255</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">), model.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Unique</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">[</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">models</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Post</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">]()),</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">		rule.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Field</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">&#x26;</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">f.Body, rule.Required),</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>If you write <code>&#x26;f.Titel</code>, the field does not exist, and the code fails to compile.</p>
+<p>In Rust, you put attributes on the struct, and the compiler checks them:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">#[laravel</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">input(fills </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> Post</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)]</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">#[validate(anyone)]</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">pub</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> struct</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> StorePost</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    #[validate(required, max_length(255), unique(</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Post</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">title))]</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    title</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> String</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    #[validate(required)]</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    body</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> String</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>The line <code>#[validate(anyone)]</code> is the unusual one. Every type you validate from a request must say who may submit it: <code>anyone</code>, <code>authenticated</code>, a policy named in <code>authorize(...)</code>, or your own <code>ValidatesRequest</code> implementation. Without one of them, the code does not compile, and the error says so: “<code>StorePost</code> doesn’t say who may submit it”. A wrong column in a rule, such as <code>unique(Post::titel)</code>, fails too. So in Rust you cannot skip the authorization question. The shortest answer is <code>anyone</code>, but you have to write it.</p>
+<p>There is one limit on the Go side. Go templates are not checked at compile time. I wrote <code>{{.Titel}}</code> in a template, and it built and then failed with a 500 when the page rendered. I tested Go templates only.</p>
+<h2 id="5-deployment">5. Deployment</h2>
+<p>With PHP, the server needs a PHP runtime. That means PHP-FPM behind a web server, or Octane. You deploy the code, and the runtime runs it.</p>
+<p>With Go and Rust, you build a binary. The steps are short. For Go:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#953800;--shiki-dark:#FFA657">npm</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> run</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> build</span></span>
+<span class="line"><span style="--shiki-light:#953800;--shiki-dark:#FFA657">go</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> build</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> -o</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> app</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> .</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#57606A;--shiki-dark:#8B949E"># for a Linux server, from another system</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">GOOS</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">linux</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> GOARCH</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">amd64</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> go</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> build</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> -o</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> app</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> .</span></span></code></pre>
+<p>For Rust:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#953800;--shiki-dark:#FFA657">cargo</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> build</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> --release</span></span>
+<span class="line"><span style="--shiki-light:#953800;--shiki-dark:#FFA657">npm</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> run</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> build</span></span></code></pre>
+<p>In the starter app, the Go binary is 49 MB, and the Rust release binary is 47 MB. A real application will be bigger. What matters here is what is inside. The Go binary holds your migrations, seeders and views. The Rust binary holds the migrations, but not the views.</p>
+<p>That changes what you copy to the server. With Go, you put these next to the binary:</p>
+<ul>
+<li><code>public/</code>, which holds the Vite build</li>
+<li><code>storage/</code></li>
+<li><code>bootstrap/ssr/</code>, only if you use server-side rendering</li>
+</ul>
+<p>With Rust, you put the same folders, plus <code>resources/views/</code>. I ran the Rust binary without that folder, and even <code>/</code> returned a 500. The Rust server listens on <code>127.0.0.1:8000</code> by default, and you set <code>SERVER_HOST=0.0.0.0</code> to listen on all interfaces. Start it from the app folder, or set <code>APP_BASE_PATH</code>.</p>
+<p>You do not install a PHP runtime on the server. The deploy itself changes: you build on one machine, then ship a binary and a few folders to another.</p>
+<h2 id="6-generators">6. Generators</h2>
+<p>In PHP, a new model, controller, request or job starts with a <code>make:</code> command. <code>php artisan make:model Post -mfc</code> gives you the model, the migration, the factory and the controller in one line.</p>
+<p>Go has three generators: <code>make:command</code>, <code>make:job</code> and <code>make:migration</code>. Rust has one: <code>make:migration</code>. I ran <code>laravel list</code> in both starter apps to check. In Rust, <code>make:model</code> is an unknown command.</p>
+<p>So in Go and Rust you write the model by hand, as a plain struct. The migration, the factory, the validation type and the relations must also match it, and no generator keeps them in line. I wrote about the risk of leaning on an agent to write Rust in <a href="/posts/the-rust-i-thought-i-understood/" target="_blank" rel="noopener">the previous article</a>.</p>
+<h2 id="7-dependency-injection">7. Dependency injection</h2>
+<p>This one will feel familiar. In PHP, the container builds your classes and fills the constructor arguments:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="php"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">class</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> CheckoutController</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">{</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> function</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> __construct</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">private</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> Pricing</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> $pricing) {}</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>Go has no container. You build one <code>Services</code> struct when the app starts. A handler reads it from the request:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">type</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> Services</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> struct</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	Billing </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">*</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">billing</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Client</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">func</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> New</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">env</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> *</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">config</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Env</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">app</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> *</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">laravel</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">App</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Services</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">	return</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> Services</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">{</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">		Billing: billing.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">NewClient</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(env.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">String</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"STRIPE_KEY"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">""</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)),</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	}</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">func</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> From</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">ctx</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> context</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Context</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">*</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Services</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">	return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> laravel.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">ServicesOf</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">[</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">*</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Services</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">](ctx)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="go"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">func</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> Store</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">r</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> *</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">web</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Request</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">*</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">web</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Response</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">	if</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:=</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> services.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">From</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(r).Billing.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Charge</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(r, </span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">2000</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">); err </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">!=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> nil</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">		return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> web.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Fail</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(err)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">	}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">	return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> web.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">Back</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">()</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>Rust has a container. You register a service once, and a handler asks for it in its arguments:</p>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="--shiki-light:#57606A;--shiki-dark:#8B949E">// src/app.rs</span></span>
+<span class="line"><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Application</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">configure</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">()</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">with_services</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">|</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">app</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">|</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    app</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">singleton</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">async</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> |</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">app</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">|</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">        let</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> key </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> &#x26;</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">app</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">config</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">()</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">section</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">&#x3C;</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">StripeConfig</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">>()</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">.</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">key;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#953800;--shiki-dark:#FFA657">        Ok</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Stripe</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">new</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(key))</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    });</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">})</span></span></code></pre>
+<pre class="astro-code astro-code-themes github-light-default-contrast github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="rust"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">pub</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> async</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> fn</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> show</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(stripe</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">:</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> Inject</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">&#x3C;</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Stripe</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">>) </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">-></span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> laravel</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">::</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">Result</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">&#x3C;</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">String</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">> {</span></span>
+<span class="line"><span style="--shiki-light:#57606A;--shiki-dark:#8B949E">    // ...</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>The Rust docs say that a <code>singleton</code> factory runs the first time something asks for the service, and that a service nothing asks for is never built. That is close to the PHP idea. The Go version is plain code with no magic: you can see where each service is built, but you add each one to the struct yourself.</p>
+<h2 id="what-stays-the-same">What stays the same</h2>
+<p>All three have the parts a PHP developer uses every day: queues, events, the scheduler, the cache and the <code>.env</code> file. The daily loop also carries over. With a compiled language, you may expect to stop the server, build and start it again after each change. The <code>laravel dev</code> command does this for you. It starts the server, a queue worker and Vite together. When you save a <code>.go</code> or <code>.rs</code> file, it rebuilds and restarts the server and the worker, and refreshes the browser. So you keep the PHP habit of saving a file and reloading the page. The docs of both projects describe this, but I did not run it. The names and ideas carry over. In the <a href="/posts/what-laravel-rust-means-for-a-php-developer/" target="_blank" rel="noopener">first article</a> I asked what stays the same, and for these parts the answer is: a lot.</p>
+<h2 id="how-i-would-choose">How I would choose</h2>
+<ul>
+<li>If you want the whole ecosystem and no beta risk, stay with PHP. Nothing here says otherwise.</li>
+<li>If you want a single binary with views and migrations inside, look at Go. Check your error handling yourself, because the compiler will not do it.</li>
+<li>If you want the compiler to ask the most questions, look at Rust. It costs you more time at the start, and the <a href="/posts/five-questions-rust-asks-that-php-never-did/" target="_blank" rel="noopener">five questions</a> are only the beginning.</li>
+</ul>
+<p>Both ports are in beta, so I would try them on a side project first. Run checks like these, and see which differences matter for your work.</p>  </div> <!--
+            Tags, author bio, newsletter box, discussion link, and pager are
+            post metadata, not article body content. Readability
+            (Safari Reader, Firefox Reader View, and this site's own
+            reading-mode toggle) unconditionally strips every <aside>
+            element from whatever content it selects
+            (Readability.js's _grabArticle calls this._clean(articleContent,
+            "aside")), regardless of nesting depth or how that content
+            scores — unlike styling via class name, which only *penalises* a
+            node's score and doesn't guarantee removal. This used to be a
+            <div>, which Readability kept on shorter posts where the real
+            article text didn't outweigh this block's own paragraph density.
+            See docs/plans/reader-mode-boundary-leaks.md.
+        --> <aside class="endnote mt-12 pt-6 border-t-[3px] border-double border-rule ledger-measure"> <div class="post-tags flex flex-wrap gap-2 mb-7 font-mono text-xs"> <a href="/tag/laravel/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#Laravel </a><a href="/tag/php/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#PHP </a><a href="/tag/rust/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#Rust </a><a href="/tag/go/" class="border border-rule text-muted px-2 py-0.5 hover:text-accent hover:border-accent transition-colors">
+#Go </a> </div> <div class="post-author flex items-center gap-3 mb-7"> <img src="/photo.jpg" alt="" class="w-11 h-11 rounded-full"> <div> <p class="font-sans font-semibold text-sm text-ink dark:text-white">Alberto Arena</p> <p class="text-sm text-muted">Senior Software Engineer</p> </div> </div> <div class="post-newsletter border border-rule px-5 py-5 mb-6" data-astro-transition-persist="newsletter-signup" data-astro-transition-scope="astro-x7c3hxqt-1"> <h2 class="text-base font-semibold text-ink dark:text-white mb-1">Liked this? Get the next one.</h2> <p class="text-sm text-ink-2 leading-relaxed mb-4">
+Practical notes on Laravel tooling and AI-assisted development, about once a month.
+                Join the list and I'll send you my
+<a href="/cheatsheets/spatie-event-sourcing/" class="text-accent underline">Spatie Event Sourcing cheat sheet</a>
+to start.
+</p> <form class="newsletter-form relative" data-account="2474575" data-form="191438151619708478" novalidate> <div class="flex flex-col min-[480px]:flex-row gap-3"> <label for="newsletter-email" class="sr-only">Email</label> <input id="newsletter-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-protonpass-ignore="true" class="flex-1 min-w-0 max-w-sm border border-rule bg-paper px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"> <!--
+      Honeypot: off-screen, not display:none (some bots skip hidden
+      fields but still fill in anything with a plausible name), inert to
+      a real visitor via aria-hidden + tabindex=-1 + autocomplete=off.
+    --> <div class="absolute w-px h-px -left-[9999px] overflow-hidden" aria-hidden="true"> <label for="newsletter-company">Leave this field empty</label> <input id="newsletter-company" type="text" name="company" tabindex="-1" autocomplete="off"> </div> <!--
+      bg-accent's dark-mode value (#5eb3ff, tuned for readable body text
+      and links) gives white button text only 2.24:1, failing AA — same
+      bug and same fix as CookieConsent's "Accept analytics" button
+      (commit cec304ac). --color-dark/--color-white-cloud aren't redefined
+      per theme, so this pairing stays a safe ~14:1 in both themes without
+      a dark: variant that could reintroduce the same bug.
+    --> <button type="submit" class="border border-dark bg-dark text-white-cloud font-mono text-sm uppercase tracking-wide px-5 py-2 whitespace-nowrap hover:bg-dark/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+Subscribe
+</button> </div> <p class="newsletter-status mt-2 font-mono text-xs min-h-[1em]" role="status" aria-live="polite"></p> <p class="mt-2 font-mono text-xs text-muted">
+Unsubscribe anytime. See the <a href="/pages/privacy-policy/" class="text-accent underline">privacy policy</a>.
+</p> </form> <script>
+  function mlSubscribeUrl(account, form) {
+    return 'https://assets.mailerlite.com/jsonp/' + encodeURIComponent(account) + '/forms/' + encodeURIComponent(form) + '/subscribe';
+  }
+
+  function setStatus(statusEl, text, kind) {
+    statusEl.textContent = text;
+    statusEl.classList.remove('text-muted', 'text-ok', 'text-red-700', 'dark:text-red-400');
+    if (kind === 'success') {
+      statusEl.classList.add('text-ok');
+    } else if (kind === 'error') {
+      statusEl.classList.add('text-red-700', 'dark:text-red-400');
+    } else {
+      statusEl.classList.add('text-muted');
+    }
+  }
+
+  async function handleNewsletterSubmit(event) {
+    event.preventDefault();
+    var form = event.currentTarget;
+    var emailInput = form.querySelector('input[name="email"]');
+    var honeypot = form.querySelector('input[name="company"]');
+    var button = form.querySelector('button[type="submit"]');
+    var status = form.querySelector('.newsletter-status');
+
+    // Bot filled the honeypot: drop silently, no error shown (don't tip it off).
+    if (honeypot.value) return;
+
+    var email = emailInput.value.trim();
+    if (!email) return;
+
+    button.disabled = true;
+    setStatus(status, 'Subscribing…', 'pending');
+
+    var body = new URLSearchParams();
+    body.set('fields[email]', email);
+    body.set('ml-submit', '1');
+    body.set('anticsrf', 'true');
+
+    try {
+      var res = await fetch(mlSubscribeUrl(form.dataset.account, form.dataset.form), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      });
+      var data = await res.json();
+      if (data && data.success) {
+        form.reset();
+        setStatus(status, "Thanks — you're on the list.", 'success');
+      } else {
+        var fieldErrors = data && data.errors && data.errors.fields;
+        var message = (fieldErrors && fieldErrors.email && fieldErrors.email[0]) || 'Something went wrong. Try again.';
+        setStatus(status, message, 'error');
+      }
+    } catch (err) {
+      setStatus(status, 'Network error — try again.', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function initNewsletterForms() {
+    var forms = document.querySelectorAll('.newsletter-form:not([data-ml-bound])');
+    forms.forEach(function (form) {
+      form.dataset.mlBound = '1';
+      form.addEventListener('submit', handleNewsletterSubmit);
+    });
+  }
+
+  // Same reasoning as the rest of this site's inline scripts: Astro's View
+  // Transitions swap doesn't re-execute a byte-identical inline script, so
+  // a form introduced by a client-side navigation needs an explicit
+  // astro:after-swap re-scan. Unlike the previous MailerLite embed, there's
+  // no external script load to race here — this form is interactive the
+  // instant its markup is in the DOM.
+  initNewsletterForms();
+  document.addEventListener('astro:after-swap', initNewsletterForms);
+</script> </div> <div class="discuss border-t border-rule-soft pt-4 mb-7 font-mono text-sm text-muted leading-relaxed"> Found a mistake, or disagree?  <a href="https://github.com/albertoarena/albertoarena.it/discussions" target="_blank" rel="noopener noreferrer" class="text-accent underline"> Open a discussion on GitHub </a>  or  <a href="mailto:hello@albertoarena.it" class="text-accent underline"> send me an email </a>.
+</div> </aside> <!--
+            Left outside the <aside> above, and left off reading mode's
+            hide list in global.css: prev/next navigation stays useful even
+            in a focused read, unlike the bio/newsletter/discuss chrome.
+            It doesn't need <aside> treatment to stay out of Readability's
+            output either — "pager" already matches Readability's own
+            unlikelyCandidates regex (pagination|pager), so it's excluded
+            on its own.
+        --> <!-- FROM/TO manifest routing, replacing plain prev/next labels (.impeccable/surfaces/site.md) -->
+            <nav class="pager ledger-measure grid grid-cols-1 min-[560px]:grid-cols-2 gap-5" aria-label="Post navigation"> <a href="/posts/the-rust-i-thought-i-understood/" class="border-t-[3px] border-double border-rule pt-3 group"> <span class="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-stamp flex items-center gap-1.5 mb-0.5"> <svg width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><line x1="1" y1="5" x2="10" y2="5"></line><path d="M5 1L1 5l4 4"></path></svg>
+From
+</span> <span class="font-mono text-[0.6875rem] text-muted block mb-0.5"> Previous in thread </span> <span class="font-sans text-[0.9375rem] font-medium leading-snug block group-hover:text-accent"> The Rust I thought I understood </span> </a> <a href="/posts/why-i-still-write-laravel-tests-first-when-ai-writes-the-code/" class="border-t-[3px] border-double border-rule pt-3 text-right group"> <span class="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-stamp flex items-center justify-end gap-1.5 mb-0.5">
+To
+<svg width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><line x1="2" y1="5" x2="11" y2="5"></line><path d="M7 1l4 4-4 4"></path></svg> </span> <span class="font-mono text-[0.6875rem] text-muted block mb-0.5"> Next post </span> <span class="font-sans text-[0.9375rem] font-medium leading-snug block group-hover:text-accent"> Why I still write Laravel tests first when AI writes the code </span> </a> </nav> </article> </main> <footer class="site-footer border-t-[3px] border-double border-rule mt-20 py-8"> <div class="px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted"> <span>© 2026 Alberto Arena</span> <div class="flex flex-wrap items-center justify-center gap-4"> <a href="https://github.com/albertoarena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">GitHub</a> <span aria-hidden="true">·</span> <a href="https://x.com/alberto_arena" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">X</a> <span aria-hidden="true">·</span> <a href="https://www.linkedin.com/in/alberto-arena-ba44a624/" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">LinkedIn</a> <span aria-hidden="true">·</span> <a href="/rss.xml" class="hover:text-accent transition-colors">RSS</a> <span aria-hidden="true">·</span> <a href="https://www.youtube.com/@AlbertoArenaDev" class="hover:text-accent transition-colors">YouTube</a> <span aria-hidden="true">·</span> <a href="/pages/privacy-policy/" class="hover:text-accent transition-colors">Privacy Policy</a> <span aria-hidden="true">·</span> <a href="/pages/credits/" class="hover:text-accent transition-colors">Credits</a> </div> </div> </footer> </div> <aside class="hidden min-[1180px]:flex flex-col gap-8 border-l border-rule px-5 py-9 sticky top-0 self-start h-screen overflow-y-auto"> <div> <h3 class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted mb-2.5"> On this page </h3> <ul id="toc" class="font-mono text-xs leading-[1.55]"> <li> <a href="#1-errors" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="1-errors">1. Errors</a> </li><li> <a href="#2-a-relation-you-did-not-load" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="2-a-relation-you-did-not-load">2. A relation you did not load</a> </li><li> <a href="#3-migrations" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="3-migrations">3. Migrations</a> </li><li> <a href="#4-validation" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="4-validation">4. Validation</a> </li><li> <a href="#5-deployment" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="5-deployment">5. Deployment</a> </li><li> <a href="#6-generators" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="6-generators">6. Generators</a> </li><li> <a href="#7-dependency-injection" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="7-dependency-injection">7. Dependency injection</a> </li><li> <a href="#what-stays-the-same" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="what-stays-the-same">What stays the same</a> </li><li> <a href="#how-i-would-choose" class="toc-link block py-[0.3rem] pl-3 text-muted hover:text-ink transition-colors" data-target="how-i-would-choose">How I would choose</a> </li> </ul> </div> <div class="border-t-[3px] border-double border-rule pt-6"> <h3 class="font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted mb-2.5"> <a href="/series/laravel-beyond-php/" class="hover:text-accent">Laravel beyond PHP series</a> </h3> <ul class="font-mono text-xs leading-[1.7]"> <li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">1</span> <a href="/posts/what-laravel-rust-means-for-a-php-developer/" class="text-ink-2 hover:text-accent">What Laravel Rust means for a PHP developer</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">2</span> <a href="/posts/five-questions-rust-asks-that-php-never-did/" class="text-ink-2 hover:text-accent">Five questions Rust asks that PHP never did</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">3</span> <a href="/posts/the-rust-i-thought-i-understood/" class="text-ink-2 hover:text-accent">The Rust I thought I understood</a> </li><li class="flex items-baseline py-[0.15rem]"> <span class="ledger-idx">4</span> <span class="text-accent font-semibold">Laravel in PHP, Go and Rust: seven differences a PHP developer will notice</span> </li> </ul> </div> </aside> </div> <button id="reading-mode-toggle" type="button" aria-pressed="false" class="fixed right-4 z-50 border border-rule bg-paper px-4 py-2 font-mono text-sm text-accent shadow-lg transition-colors hover:border-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 motion-reduce:transition-none" style="bottom: calc(1rem + env(safe-area-inset-bottom));">
+Reading mode
+</button> <script type="module">const i="reading-mode";function n(){const t=document.documentElement.toggleAttribute("data-reading");localStorage.setItem(i,t?"1":"0"),o()}function o(){const e=document.getElementById("reading-mode-toggle");if(!e)return;const t=document.documentElement.hasAttribute("data-reading");e.setAttribute("aria-pressed",String(t)),e.textContent=t?"Exit reading mode":"Reading mode"}function d(){const e=document.getElementById("reading-mode-toggle");e&&(e.removeEventListener("click",n),e.addEventListener("click",n),o())}d();document.addEventListener("astro:after-swap",d);</script> <div id="cookie-consent" class="fixed bottom-0 left-0 right-0 z-50 p-4 bg-paper border-t border-rule shadow-lg" role="dialog" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description"> <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"> <div class="text-sm text-ink dark:text-white"> <p id="cookie-consent-title" class="font-semibold mb-1">We use cookies</p> <p id="cookie-consent-description" class="text-ink-2">
+We use analytics cookies to understand how you use this site and improve your experience.
+        No advertising or profiling cookies are used.
+<a href="/pages/privacy-policy/" class="underline hover:text-accent transition-colors ml-1">Privacy Policy</a> </p> </div> <div class="flex gap-3 flex-shrink-0"> <button id="decline-cookies" class="px-4 py-2 text-sm text-muted hover:text-ink dark:hover:text-white transition-colors" aria-label="Decline analytics cookies">
+Decline
+</button> <!--
+        bg-accent's dark-mode value (#5eb3ff, tuned for readable body text
+        and links) gives white text only 2.24:1 here, failing AA
+        (tests/accessibility.test.ts, caught 2026-10-06). --color-dark and
+        --color-white-cloud are deliberately NOT redefined per theme (same
+        reasoning as --color-code-label in global.css), so this pairing
+        stays a safe ~14:1 in both themes instead of needing a dark:
+        variant that could reintroduce the same bug.
+      --> <button id="accept-cookies" class="px-4 py-2 text-sm bg-dark text-white-cloud hover:bg-dark/90 transition-colors" aria-label="Accept analytics cookies">
+Accept analytics
+</button> </div> </div> </div> <script>
+  // The GTM script tag itself is not created until __loadGTM runs (defined
+  // in BaseLayout.astro's head script), so accepting here is the first
+  // moment anything is fetched from Google.
+  function initCookieConsent() {
+    const consent = localStorage.getItem('cookieConsent');
+    const banner = document.getElementById('cookie-consent');
+
+    // A tag already loaded cannot be unloaded, so withdrawal reloads the
+    // page: consent goes back to unset, __loadGTM is not called on the next
+    // load, and the banner returns. Registered before the branch below,
+    // because the only people who need it are the ones who have already
+    // answered.
+    document.querySelector('[data-consent-reset]')?.addEventListener('click', () => {
+      window.gtag?.('consent', 'update', { analytics_storage: 'denied' });
+      localStorage.removeItem('cookieConsent');
+      location.reload();
+    });
+
+    if (consent) {
+      banner?.remove();
+      return;
+    }
+
+    document.getElementById('accept-cookies')?.addEventListener('click', () => {
+      localStorage.setItem('cookieConsent', 'accepted');
+      window.__loadGTM?.();
+      banner?.remove();
+    });
+
+    document.getElementById('decline-cookies')?.addEventListener('click', () => {
+      localStorage.setItem('cookieConsent', 'declined');
+      banner?.remove();
+    });
+  }
+
+  initCookieConsent();
+  document.addEventListener('astro:after-swap', initCookieConsent);
+</script>  </body></html> <script type="module">let a;function d(){a&&(window.removeEventListener("scroll",a),a=void 0);const t=Array.from(document.querySelectorAll("#toc a[data-target]")),r=t.map(e=>document.getElementById(e.dataset.target)).filter(e=>!!e);if(!r.length)return;const c=()=>window.innerHeight*.2;function l(){const e=c();let n=r[0].id;for(const o of r)if(o.getBoundingClientRect().top<=e)n=o.id;else break;t.forEach(o=>{o.classList.toggle("toc-active",o.dataset.target===n)})}let i=!1;a=()=>{i||(i=!0,requestAnimationFrame(()=>{i=!1,l()}))},window.addEventListener("scroll",a,{passive:!0}),l()}d();document.addEventListener("astro:after-swap",d);let s;function u(){s&&(document.removeEventListener("keydown",s),s=void 0);let t=document.getElementById("lightbox-overlay"),r=null;function c(){t.classList.remove("is-open"),document.body.classList.remove("lightbox-locked"),r?.focus()}t||(t=document.createElement("div"),t.id="lightbox-overlay",t.setAttribute("role","dialog"),t.setAttribute("aria-modal","true"),t.setAttribute("aria-label","Enlarged image"),t.innerHTML='<button type="button" class="lightbox-close" aria-label="Close">&times;</button><img alt="" />',document.body.appendChild(t),t.addEventListener("click",e=>{const n=e.target;(n===t||n.closest(".lightbox-close"))&&c()}));const l=t.querySelector("img"),i=t.querySelector(".lightbox-close");s=e=>{e.key==="Escape"&&t.classList.contains("is-open")&&c()},document.addEventListener("keydown",s),document.querySelectorAll(".prose img").forEach(e=>{if(e.dataset.lightboxBound)return;e.dataset.lightboxBound="true",e.tabIndex=0,e.setAttribute("role","button"),e.setAttribute("aria-label",`Enlarge image: ${e.alt||"screenshot"}`);function n(){l&&(l.src=e.currentSrc||e.src,l.alt=e.alt,r=e,t.classList.add("is-open"),document.body.classList.add("lightbox-locked"),i?.focus())}e.addEventListener("click",n),e.addEventListener("keydown",o=>{(o.key==="Enter"||o.key===" ")&&(o.preventDefault(),n())})})}u();document.addEventListener("astro:after-swap",u);</script>
