@@ -9,6 +9,9 @@ import { getPostSlug } from "../utils/helpers";
 import { buildSeriesTotals, getSeriesMarker } from "../data/series";
 import readingTime from "reading-time";
 
+// Temporary: delete this line (and its use below) once the first issue is out.
+const sudoTuesdayFirstIssue = "First issue Tuesday 29 December.";
+
 const posts = await getCollection("posts", ({ data }) => !data.draft && (data.lang ?? 'en') === 'en');
 const sortedPosts = posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const seriesTotals = buildSeriesTotals(sortedPosts);
@@ -80,6 +83,15 @@ const featuredCover = featured.data.cover
 				<div class="min-w-0 w-full flex-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
 					<p class="text-ink-2 max-w-[44ch]"><strong class="font-semibold text-ink dark:text-white">Sudo Hire:</strong> a macOS menu bar app that finds PHP and Laravel jobs you can do from where you live.</p>
 					<a href="https://sudohire.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-sm text-accent hover:underline whitespace-nowrap">sudohire.dev &rarr;</a>
+				</div>
+			</div>
+			<div class="border border-rule p-4 mt-5 flex flex-col min-[640px]:flex-row gap-4 items-start">
+				<a href="https://sudotuesday.dev/" target="_blank" rel="noopener noreferrer" class="shrink-0 w-full min-[640px]:w-44" tabindex="-1" aria-hidden="true">
+					<img src="/images/projects/tile-sudo-tuesday.webp" alt="" width="640" height="336" loading="lazy" decoding="async" class="w-full aspect-[2.6/1] min-[640px]:aspect-[1.91/1] object-cover border border-rule" />
+				</a>
+				<div class="min-w-0 w-full flex-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+					<p class="text-ink-2 max-w-[44ch]"><strong class="font-semibold text-ink dark:text-white">Sudo Tuesday:</strong> the best posts of the week on Laravel, PHP and AI, picked by me. {sudoTuesdayFirstIssue}</p>
+					<a href="https://sudotuesday.dev/" target="_blank" rel="noopener noreferrer" class="font-mono text-sm text-accent hover:underline whitespace-nowrap">sudotuesday.dev &rarr;</a>
 				</div>
 			</div>
 		</div>
