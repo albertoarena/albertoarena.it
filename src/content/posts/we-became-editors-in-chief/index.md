@@ -1,5 +1,5 @@
 ---
-title: "We Became Editors-in-Chief, and Nobody Trained Us"
+title: "We became editors-in-chief, and nobody trained us"
 date: "2026-08-01T10:00:00.000Z"
 template: "post"
 draft: false

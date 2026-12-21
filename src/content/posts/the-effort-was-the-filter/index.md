@@ -1,5 +1,5 @@
 ---
-title: "The Effort Was the Filter"
+title: "The effort was the filter"
 date: "2026-09-28T10:00:00.000Z"
 template: "post"
 draft: false

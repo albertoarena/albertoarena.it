@@ -1,5 +1,5 @@
 ---
-title: "The Sound of Silence: What Your AI Agent Does Not Tell You"
+title: "The sound of silence: what your AI agent does not tell you"
 date: "2026-10-05T06:00:00.000Z"
 template: "post"
 draft: false

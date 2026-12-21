@@ -1,5 +1,5 @@
 ---
-title: "What I Learned From My First Claude Code Cloud Sessions"
+title: "What I learned from my first Claude Code cloud sessions"
 date: "2026-10-15T06:30:00.000Z"
 template: "post"
 draft: false
