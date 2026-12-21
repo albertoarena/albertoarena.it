@@ -23,8 +23,8 @@ function charsPerLine(size, columnWidth) {
 }
 
 /**
- * Row label. `lines` is how many lines the row may take. A ": " break always cuts, so "Agent Teams: Why..." reads
- * "Agent Teams". A ", " or ". " break cuts only when the full title would not
+ * Row label. `lines` is how many lines the row may take. A ": " break always cuts, so "Agent teams: why..." reads
+ * "Agent teams". A ", " or ". " break cuts only when the full title would not
  * fit on two lines, because those tails often carry the point of the title
  * ("..., so I built one"). A colon inside a word ("schema:show") is not a break.
  */

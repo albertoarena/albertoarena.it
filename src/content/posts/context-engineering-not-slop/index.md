@@ -1,5 +1,5 @@
 ---
-title: "Context Engineering: The Discipline That Keeps AI From Writing Slop"
+title: "Context engineering: the discipline that keeps AI from writing slop"
 date: "2026-08-17T10:00:00.000Z"
 template: "post"
 draft: false

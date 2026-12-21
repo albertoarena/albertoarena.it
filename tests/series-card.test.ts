@@ -22,7 +22,7 @@ describe('series card wording', () => {
   });
 
   it('allows one line per title on a dense card', () => {
-    expect(cardRowTitle('We Became Editors-in-Chief, and Nobody Trained Us', 24, 476, 1)).toBe('We Became Editors-in-Chief');
+    expect(cardRowTitle('We became editors-in-chief, and nobody trained us', 24, 476, 1)).toBe('We Became Editors-in-Chief');
   });
 
   it('cuts at a comma or period only when the title would not fit two lines', () => {

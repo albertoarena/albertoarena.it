@@ -1,5 +1,5 @@
 ---
-title: "Claude Code Auto Mode: What Still Needs a Human"
+title: "Claude Code auto mode: what still needs a human"
 date: "2026-08-10T10:00:00.000Z"
 template: "post"
 draft: false

@@ -1,5 +1,5 @@
 ---
-title: "Agent Teams: Why I Don't Let My Reviewer See My Reasoning"
+title: "Agent teams: why I don't let my reviewer see my reasoning"
 date: "2026-09-14T10:00:00.000Z"
 template: "post"
 draft: false

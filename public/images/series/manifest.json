@@ -8,15 +8,15 @@
     "The Laravel schema nobody chose"
   ],
   "how-to-use-ai": [
-    "AI Code Hallucinations: When Your AI Writes Confident Nonsense",
-    "We Became Editors-in-Chief, and Nobody Trained Us",
-    "Claude Code Auto Mode: What Still Needs a Human",
-    "Context Engineering: The Discipline That Keeps AI From Writing Slop",
-    "Agent Teams: Why I Don't Let My Reviewer See My Reasoning",
+    "AI code hallucinations: when your AI writes confident nonsense",
+    "We became editors-in-chief, and nobody trained us",
+    "Claude Code auto mode: what still needs a human",
+    "Context engineering: the discipline that keeps AI from writing slop",
+    "Agent teams: why I don't let my reviewer see my reasoning",
     "I told Claude not to sign my commits. It signed 25 of them",
-    "The Effort Was the Filter",
-    "The Sound of Silence: What Your AI Agent Does Not Tell You",
-    "What I Learned From My First Claude Code Cloud Sessions",
+    "The effort was the filter",
+    "The sound of silence: what your AI agent does not tell you",
+    "What I learned from my first Claude Code cloud sessions",
     "Passing tests do not make an AI-built app safe",
     "Why I still write Laravel tests first when AI writes the code"
   ],

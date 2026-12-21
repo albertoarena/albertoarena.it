@@ -1,5 +1,5 @@
 ---
-title: "AI Code Hallucinations: When Your AI Writes Confident Nonsense"
+title: "AI code hallucinations: when your AI writes confident nonsense"
 date: "2026-02-13T10:00:00.000Z"
 template: "post"
 draft: false
