@@ -134,6 +134,15 @@ anything confidential tied to this site's engineering (e.g.
 confidential slips into a commit, remove it from the current file, it's
 fine for it to remain in git history, no need to rewrite history for it.
 
+The same rule covers everything that becomes public with a push: commit
+messages, branch names, and PR titles and bodies, not only the files in the
+diff. Do not name private tooling, other Claude sessions, or process notes
+there (for example, which session asked for a change), and do not put
+anything from `.docs/` in them. Read the message once more before
+`git commit` and before `gh pr create`. A PR's edit history keeps the text of
+earlier versions, so a body edited after the fact still exposes the first
+draft. Get it right before submitting.
+
 ## Git Commit Conventions
 
 ### Format
