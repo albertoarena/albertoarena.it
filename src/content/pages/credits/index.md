@@ -71,6 +71,7 @@ Cover images for some posts are sourced from **[Unsplash](https://unsplash.com)*
 | [Five questions Rust asks that PHP never did](/posts/five-questions-rust-asks-that-php-never-did/) | A rusty padlock hanging from the end of an old chain, against a blurred field | [Meritt Thomas](https://unsplash.com/photos/0nDC2QgBojY) on Unsplash |
 | [The Rust I thought I understood](/posts/the-rust-i-thought-i-understood/) | A close-up of the inside of a mechanical watch, with steel plates, ruby jewels and a gold gear | [Lukas Tennie](https://unsplash.com/photos/3dyDozzCORw) on Unsplash |
 | [Laravel in PHP, Go and Rust: seven differences a PHP developer will notice](/posts/laravel-in-php-go-and-rust-seven-differences/) | Three bicycles in white, navy and mint lying on dark sand, seen from above | [Solé Bicycles](https://unsplash.com/photos/_icMwsdrHXc) on Unsplash |
+| [What an AI wedding taught me about my AGENTS.md](/posts/what-an-ai-wedding-taught-me-about-my-agents-md/) | Two small toy robots standing side by side against a bright blue background | [Nik](https://unsplash.com/photos/n1ccr-zVG68) on Unsplash |
 
 ## Diagrams
 
