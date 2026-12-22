@@ -98,6 +98,4 @@ Go through this list before you start the next agent.
 6. Write the approval steps into `AGENTS.md`: who commits, who opens the pull request and what the agent does when it is blocked.
 7. Check which of these limits one line from you could remove.
 
-An `AGENTS.md` file is a request to the agent. A read-only database user is a limit.
-
 The monitor in the OpenAI report saw the change. Nothing in the setup sent it to a person who could say no.

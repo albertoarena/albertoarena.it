@@ -99,6 +99,4 @@ Ripassa questa lista prima di avviare il prossimo agente.
 6. Scrivi i passaggi di approvazione in `AGENTS.md`: chi fa il commit, chi apre la pull request e che cosa fa l'agente quando è bloccato.
 7. Controlla quali di questi limiti potresti togliere con una sola riga.
 
-Un file `AGENTS.md` è una richiesta all'agente. Un utente del database in sola lettura è un limite.
-
 Il monitor nel rapporto di OpenAI ha visto la modifica. Niente nella configurazione la mandava a una persona che potesse dire di no.
