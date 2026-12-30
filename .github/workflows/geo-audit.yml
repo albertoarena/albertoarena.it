@@ -37,7 +37,7 @@ jobs:
 
       # 📤 Upload the report for history/download
       - name: Upload report artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: geo-report
           path: ${{ steps.audit.outputs.report-path }}
