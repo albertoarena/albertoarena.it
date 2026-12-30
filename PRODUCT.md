@@ -37,7 +37,7 @@ but not this combination of sourcing discipline and working proof.
 
 ## Operating Context
 
-Astro 5 static site, content as Markdown with YAML frontmatter in content
+Astro 7 static site, content as Markdown with YAML frontmatter in content
 collections (posts, pages). Posts belong to series (e.g. the how-to-use-ai
 series, the event-sourcing series) and some ship alongside dense printable
 cheat sheets. Cover images and third-party images carry attribution

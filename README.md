@@ -4,7 +4,7 @@ Personal blog and portfolio, live at **[albertoarena.it](https://albertoarena.it
 
 ## Stack
 
-- [Astro 5](https://astro.build): static site generator with View Transitions and Content Layer
+- [Astro 7](https://astro.build): static site generator with View Transitions and Content Layer
 - [Tailwind CSS v4](https://tailwindcss.com): utility-first CSS, configured entirely in CSS via `@theme`
 - [@tailwindcss/typography](https://tailwindcss.com/docs/typography-plugin): prose styling for Markdown content
 - Markdown / MDX content collections
