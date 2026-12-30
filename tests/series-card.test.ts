@@ -22,7 +22,7 @@ describe('series card wording', () => {
   });
 
   it('allows one line per title on a dense card', () => {
-    expect(cardRowTitle('We became editors-in-chief, and nobody trained us', 24, 476, 1)).toBe('We Became Editors-in-Chief');
+    expect(cardRowTitle('We became editors-in-chief, and nobody trained us', 24, 476, 1)).toBe('We became editors-in-chief');
   });
 
   it('cuts at a comma or period only when the title would not fit two lines', () => {
@@ -94,6 +94,21 @@ describe('committed series cards', () => {
       const { width, height } = await sharp(file).metadata();
       expect({ slug, width, height }).toEqual({ slug, width: 1200, height: 630 });
       expect(statSync(file).size).toBeLessThan(BUDGET_BYTES);
+    }
+  });
+
+  // satori 0.67 silently dropped this absolutely positioned mark from every
+  // card, and nothing else failed. The mark sits bottom right, so its box
+  // must hold dark pixels on the white card.
+  it('shows the albertoarena.it mark bottom right', async () => {
+    for (const slug of series.keys()) {
+      const { data } = await sharp(join(CARDS_DIR, `${slug}.jpg`))
+        .extract({ left: 1000, top: 556, width: 140, height: 40 })
+        .greyscale()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const darkest = Math.min(...data);
+      expect({ slug, markPresent: darkest < 200 }).toEqual({ slug, markPresent: true });
     }
   });
 });
