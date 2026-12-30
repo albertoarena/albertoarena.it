@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
@@ -33,14 +33,15 @@
     "thumbs:products": "node scripts/generate-product-thumbs.mjs"
   },
   "dependencies": {
-    "@astrojs/mdx": "^4.0.0",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.1",
     "@astrojs/rss": "^4.0.0",
-    "@astrojs/sitemap": "^3.2.0",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/ibm-plex-sans": "^5.3.0",
     "@fontsource-variable/source-serif-4": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@tailwindcss/vite": "^4.3.1",
-    "astro": "^5.0.0",
+    "astro": "^7.5.5",
     "reading-time": "^1.5.0",
     "rehype-external-links": "^3.0.0"
   },
@@ -57,7 +58,7 @@
     "pdf-lib": "^1.17.1",
     "puppeteer": "^24.43.1",
     "satori": "^0.29.0",
-    "sharp": "^0.33.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.1",
     "vitest": "^4.1.10",
     "yaml": "^2.9.0"

@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
+import { unified } from '@astrojs/markdown-remark';
 import rehypeExternalLinks from 'rehype-external-links';
 import { visit } from 'unist-util-visit';
 import { bundledThemes } from 'shiki';
@@ -36,6 +37,9 @@ githubLight.name = 'github-light-default-contrast';
 
 export default defineConfig({
   site: 'https://albertoarena.it',
+  // Astro 7 defaults to 'jsx' whitespace handling, which glues words where an
+  // inline element starts on a new source line. Keep the HTML-aware behaviour.
+  compressHTML: true,
   integrations: [
     sitemap({
       filter: (page) => {
@@ -51,10 +55,14 @@ export default defineConfig({
     mdx()
   ],
   markdown: {
-    rehypePlugins: [
-      [rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] }],
-      rehypeCodeBlockTabindex
-    ],
+    // Astro 7's default Markdown processor ignores rehype plugins, so the
+    // unified pipeline is chosen explicitly.
+    processor: unified({
+      rehypePlugins: [
+        [rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] }],
+        rehypeCodeBlockTabindex
+      ]
+    }),
     /*
       Two themes, switched in CSS (src/styles/global.css, `.prose pre.astro-code`):
       with defaultColor off, Shiki writes --shiki-light / --shiki-dark custom
@@ -69,7 +77,11 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     build: {
-      cssMinify: true
+      cssMinify: true,
+      // Vite 8 minifies CSS with Lightning CSS and drops vendor prefixes for
+      // an esnext target. These are Vite's own default browser targets, so
+      // prefixes such as -webkit-backdrop-filter stay in the built CSS.
+      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4']
     }
   }
 });

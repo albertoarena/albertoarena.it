@@ -353,8 +353,8 @@ const blogPostingSchema = {
             unlikelyCandidates regex (pagination|pager), so it's excluded
             on its own.
         -->
+        {/* FROM/TO manifest routing, replacing plain prev/next labels (.impeccable/surfaces/site.md) */}
         {(prevPost || nextPost) && (
-            <!-- FROM/TO manifest routing, replacing plain prev/next labels (.impeccable/surfaces/site.md) -->
             <nav class="pager ledger-measure grid grid-cols-1 min-[560px]:grid-cols-2 gap-5" aria-label="Post navigation">
                 {prevPost ? (
                     <a href={`/posts/${getPostSlug(prevPost)}/`} class="border-t-[3px] border-double border-rule pt-3 group">

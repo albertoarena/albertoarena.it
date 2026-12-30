@@ -21,7 +21,7 @@ post (2026-12-16): pushed after the build and a few suites, and CI went red.
 
 ## Architecture
 
-- **Framework**: Astro 5 static site generator with Tailwind CSS
+- **Framework**: Astro 7 static site generator with Tailwind CSS
 - **Content**: Markdown files with YAML frontmatter in content collections
 - **Styling**: Tailwind CSS with @tailwindcss/typography plugin
 - **Site Config**: `/src/utils/config.ts`

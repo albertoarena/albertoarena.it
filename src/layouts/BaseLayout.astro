@@ -1,5 +1,5 @@
 ---
-import { ViewTransitions } from 'astro:transitions';
+import { ClientRouter } from 'astro:transitions';
 import { siteConfig } from '@/utils/config';
 import { hreflangLinks, ogLocale, type Alternate, type SupportedLang } from '@/utils/languages';
 import '@fontsource-variable/source-serif-4';
@@ -204,7 +204,7 @@ const jsonLdGraph = {
       });
     </script>
 
-    {!noViewTransitions && <ViewTransitions />}
+    {!noViewTransitions && <ClientRouter />}
 
     <!--
       Google Consent Mode v2 defaults, plus the GTM loader itself.
