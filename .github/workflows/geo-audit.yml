@@ -11,7 +11,7 @@ jobs:
       # 🔎 Run GEO/AEO audit against the live site
       - name: Run GEO audit
         id: audit
-        uses: Auriti-Labs/geo-optimizer-skill@v4.14.0
+        uses: Auriti-Labs/geo-optimizer-skill@v4.34.1
         with:
           url: https://albertoarena.it
           format: json
