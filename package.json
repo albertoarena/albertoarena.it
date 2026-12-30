@@ -56,7 +56,7 @@
     "fast-xml-parser": "^5.10.1",
     "jsdom": "^27.0.1",
     "pdf-lib": "^1.17.1",
-    "puppeteer": "^24.43.1",
+    "puppeteer": "^26.3.0",
     "satori": "^0.29.0",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.1",
