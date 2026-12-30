@@ -1,6 +1,3 @@
-// Temporary: delete this (and its use in the Sudo Tuesday entry) once the first issue is out.
-const sudoTuesdayFirstIssue = ' First issue Tuesday 29 December.';
-
 export interface Project {
   name: string;
   description: string;
@@ -106,7 +103,7 @@ export const projects: Project[] = [
     name: 'Sudo Tuesday',
     image: '/images/projects/sudo-tuesday.webp',
     description:
-      'A weekly newsletter and site. Every Tuesday it lists the best posts of the week on Laravel, PHP and AI, picked by me.' + sudoTuesdayFirstIssue,
+      'A weekly newsletter and site. Every Tuesday it lists the best posts of the week on Laravel, PHP and AI, picked by me.',
     tech: ['Laravel', 'PHP', 'AI', 'Newsletter'],
     url: 'https://sudotuesday.dev/',
     status: 'active',
