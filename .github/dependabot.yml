@@ -1,0 +1,30 @@
+version: 2
+updates:
+  # npm dependencies (runtime and dev). Minor and patch bumps are grouped into
+  # one PR to keep the noise down. A major bump opens its own PR.
+  # Every merge to master deploys the live site, so merge only after the full
+  # test suite and build pass.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  # Workflow actions.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions-minor-patch:
+        update-types:
+          - minor
+          - patch
