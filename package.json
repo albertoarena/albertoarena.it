@@ -52,7 +52,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@types/jsdom": "^28.0.3",
     "axe-core": "^4.13.0",
-    "fast-xml-parser": "^5.10.1",
+    "fast-xml-parser": "^5.12.2",
     "jsdom": "^27.0.1",
     "pdf-lib": "^1.17.1",
     "puppeteer": "^24.43.1",
