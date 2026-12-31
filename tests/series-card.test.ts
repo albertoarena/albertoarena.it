@@ -5,7 +5,7 @@ import sharp from 'sharp';
 // @ts-expect-error plain .mjs helper shared with the generator script
 import { cardSubtitle, cardRowTitle, cardRows, cardEyebrow, splitColumns, MAX_LISTED, LATEST_LISTED } from '../scripts/lib/series-card.mjs';
 // @ts-expect-error plain .mjs script, imported only for its reader
-import { readSeries } from '../scripts/generate-series-cards.mjs';
+import { readSeries, readRegistry, renderCardPng } from '../scripts/generate-series-cards.mjs';
 
 const CARDS_DIR = join('public', 'images', 'series');
 const BUDGET_BYTES = 300_000;
@@ -111,4 +111,24 @@ describe('committed series cards', () => {
       expect({ slug, markPresent: darkest < 200 }).toEqual({ slug, markPresent: true });
     }
   });
+});
+
+// The committed cards only change when someone regenerates them, so a satori
+// update on a Dependabot PR never reaches the test above. This one renders the
+// cards with the installed satori, so that update fails CI on its own PR.
+describe('freshly rendered series cards', () => {
+  it('show the albertoarena.it mark bottom right', async () => {
+    const series = readSeries();
+    const entries = readRegistry().filter((e: { slug: string }) => series.get(e.slug)?.length);
+    expect(entries.length).toBeGreaterThan(0);
+    for (const entry of entries) {
+      const png = await renderCardPng(entry, series.get(entry.slug));
+      const { data } = await sharp(png)
+        .extract({ left: 1000, top: 556, width: 140, height: 40 })
+        .greyscale()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      expect({ slug: entry.slug, markPresent: Math.min(...data) < 200 }).toEqual({ slug: entry.slug, markPresent: true });
+    }
+  }, 60_000);
 });

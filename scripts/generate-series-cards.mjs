@@ -110,10 +110,16 @@ export function readSeries() {
 }
 
 /** Registry entries live in TypeScript, so read them as text rather than importing. */
-function readRegistry() {
+export function readRegistry() {
   const src = readFileSync(join(root, 'src/data/series.ts'), 'utf-8');
   const entries = [...src.matchAll(/slug: '([^']+)',\s+title: '([^']+)',[\s\S]*?description: (["'])((?:(?!\3).)*)\3/g)];
   return entries.map((m) => ({ slug: m[1], title: m[2], description: m[4] }));
+}
+
+/** Render one card to PNG bytes with the installed satori. The tests call this too. */
+export async function renderCardPng(entry, titles) {
+  const out = await satori(card({ ...entry, titles }), { width: 1200, height: 630, fonts });
+  return new Resvg(out).render().asPng();
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -123,9 +129,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const entry of readRegistry()) {
     const titles = series.get(entry.slug);
     if (!titles?.length) continue;
-    const out = await satori(card({ ...entry, titles }), { width: 1200, height: 630, fonts });
     const png = join(tmpdir(), `series-${entry.slug}.png`);
-    writeFileSync(png, new Resvg(out).render().asPng());
+    writeFileSync(png, await renderCardPng(entry, titles));
     execFileSync('magick', [png, '-quality', '88', join(outDir, `${entry.slug}.jpg`)]);
     manifest[entry.slug] = titles;
     console.log('wrote', `${entry.slug}.jpg`, `(${titles.length} posts)`);
